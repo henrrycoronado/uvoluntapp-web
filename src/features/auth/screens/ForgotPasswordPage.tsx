@@ -10,7 +10,6 @@ import { LIMITS, emailError } from '../validation'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const fields = useFieldErrors({ email: () => emailError(email) })
@@ -22,7 +21,7 @@ export function ForgotPasswordPage() {
     setSubmitting(true)
     try {
       await authApi.forgotPassword(email.trim())
-      setSent(true)
+      navigate(`/restablecer?correo=${encodeURIComponent(email.trim())}`)
     } catch (caught) {
       setError(commonMessage(caught))
     } finally {
@@ -30,24 +29,12 @@ export function ForgotPasswordPage() {
     }
   }
 
-  if (sent) {
-    return (
-      <AuthLayout title="Revisa tu correo">
-        <p className={styles.success} role="status">
-          Si existe una cuenta con <span className={styles.email}>{email.trim()}</span>, te enviamos un enlace para crear una
-          contraseña nueva. Vence en 30 minutos y sirve una sola vez.
-        </p>
-        <Button variant="secondary" onClick={() => navigate('/acceso')}>Volver al inicio de sesión</Button>
-      </AuthLayout>
-    )
-  }
-
   return (
     <AuthLayout
       variant="register"
       eyebrow="Recuperar acceso"
       title="¿Olvidaste tu contraseña?"
-      description="Indica tu correo para solicitar un enlace temporal. Te ayudaremos a restablecer tu contraseña."
+      description="Indica tu correo y te enviaremos un código de seis dígitos para crear una contraseña nueva."
     >
       {error && <p role="alert" className={styles.alert}>{error}</p>}
       <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -68,7 +55,7 @@ export function ForgotPasswordPage() {
         <p className={styles.info}>Para proteger las cuentas, la respuesta de recuperación no confirma públicamente si un correo está registrado.</p>
         <div className={styles.actions}>
           <Button type="submit" variant="primary" size="lg" disabled={submitting}>
-            {submitting ? 'Enviando…' : 'Enviar enlace'}
+            {submitting ? 'Enviando…' : 'Enviar código'}
           </Button>
         </div>
       </form>
