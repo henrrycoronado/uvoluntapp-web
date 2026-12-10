@@ -34,7 +34,7 @@ describe('matriz de acceso de la consola', () => {
     expect(leader.financiero).toBe('review')
   })
 
-  it('el líder operativo revisa y registra, sin reportes ni IA', () => {
+  it('el líder operativo revisa y registra, sin reportes', () => {
     const operative = levels({ ...base, isOperationalLeader: true })
     expect(operative.usuarios).toBe('review')
     expect(operative.asignaciones).toBe('review')
