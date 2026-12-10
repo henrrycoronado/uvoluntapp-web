@@ -78,8 +78,8 @@ export const authApi = {
   forgotPassword: (email: string) =>
     request<Message>('/auth/forgot-password', { method: 'POST', body: { email } }),
 
-  resetPassword: (token: string, newPassword: string) =>
-    request<Message>('/auth/reset-password', { method: 'POST', body: { token, newPassword } }),
+  resetPassword: (email: string, code: string, newPassword: string) =>
+    request<Message>('/auth/reset-password', { method: 'POST', body: { email, code, newPassword } }),
 
   logout: (accessToken: string, refreshToken: string) =>
     request<void>('/auth/logout', { method: 'POST', body: { refreshToken }, token: accessToken }),
