@@ -153,7 +153,7 @@ export const sections: SectionDefinition[] = [
   },
   {
     id: 'planificacion',
-    title: 'Asistente IA',
+    title: 'Planificación',
     summary: 'Planes de trabajo por periodo académico.',
     feature: 'Planificación',
     live: false,
@@ -163,12 +163,12 @@ export const sections: SectionDefinition[] = [
   },
   {
     id: 'reportes',
-    title: 'Reportes e IA',
-    summary: 'Reportes de participación y asistentes de IA.',
+    title: 'Reportes',
+    summary: 'Reportes de participación por programa y periodo.',
     feature: 'Administración',
     live: false,
     module: 'Módulo 5',
-    plans: { edit: ['Generar reportes por programa y periodo', 'Usar asistentes de IA para análisis'], review: [] },
+    plans: { edit: ['Generar reportes por programa y periodo'], review: [] },
     access: (can) => (can.isAdmin || can.isProgramLeader ? 'edit' : 'none'),
   },
   {
