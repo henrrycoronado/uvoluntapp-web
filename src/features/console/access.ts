@@ -57,7 +57,7 @@ export const sections: SectionDefinition[] = [
   {
     id: 'asignaciones',
     title: 'Roles y permisos',
-    summary: 'Quién lidera cada programa y quién apoya como operativo.',
+    summary: 'Asignar o revocar responsabilidades por programa y actividad, con historial y vigencia; no son permisos globales heredados.',
     feature: 'Administración',
     live: true,
     access: (can) => (can.isAdmin || can.isProgramLeader ? 'edit' : can.isOperationalLeader ? 'review' : 'none'),
