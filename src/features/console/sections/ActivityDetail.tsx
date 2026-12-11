@@ -76,7 +76,13 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
             {a.meetingUrl && <div><dt>Enlace</dt><dd>{a.meetingUrl}</dd></div>}
             <div>
               <dt>Registro previo</dt>
-              <dd>{a.requiresRegistration ? `Sí · ${a.capacity ? `cupo ${a.capacity}` : 'sin límite de cupo'}` : 'No'}</dd>
+              <dd>
+                {!a.requiresRegistration
+                  ? 'No'
+                  : a.participation.groups.length > 0
+                    ? `Sí · cupo por grupo (${a.participation.groups.length} ${a.participation.groups.length === 1 ? 'turno' : 'turnos'})`
+                    : `Sí · ${a.capacity ? `cupo ${a.capacity}` : 'sin límite de cupo'}`}
+              </dd>
             </div>
             {a.expectedHours != null && <div><dt>Horas previstas</dt><dd>{a.expectedHours} h</dd></div>}
             {a.participationConditions && <div><dt>Condiciones</dt><dd>{a.participationConditions}</dd></div>}

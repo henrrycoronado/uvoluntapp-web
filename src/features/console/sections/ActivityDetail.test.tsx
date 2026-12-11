@@ -130,6 +130,13 @@ describe('ActivityDetail · transiciones (HU-M2-06)', () => {
     expect(screen.queryByRole('button', { name: /Subir Imagen/ })).toBeNull()
   })
 
+  it('con grupos el registro previo indica cupo por grupo (HU-M2-05)', () => {
+    stub()
+    const groups = [{ id: 'g1', name: 'Mañana', startsAt: '2026-12-20T13:00:00Z', endsAt: '2026-12-20T14:00:00Z', capacity: 5 }]
+    renderDetail(activity({ status: 'PUBLISHED', requiresRegistration: true, participation: { ...noParticipation, groups } } as Partial<Activity>))
+    expect(screen.getByText('Sí · cupo por grupo (1 turno)')).toBeInTheDocument()
+  })
+
   it('quien no gestiona solo consulta', () => {
     stub()
     renderDetail(activity({ canManage: false, status: 'PUBLISHED' }))
