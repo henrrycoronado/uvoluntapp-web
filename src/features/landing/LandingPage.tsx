@@ -73,12 +73,18 @@ export function LandingPage() {
           <h2 id="pastoral" className={styles.blockTitle}>La Pastoral Universitaria</h2>
           <div className={styles.grid}>
             <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Misión</h3>
-              <p className={styles.pending}>Texto pendiente: aquí va la misión oficial de la Pastoral Universitaria.</p>
+              <h3 className={styles.cardTitle}>Quiénes somos</h3>
+              <p className={styles.text}>
+                Es la presencia de la Iglesia en la comunidad universitaria de la UCB Santa Cruz. Une fe, ciencia y cultura con
+                formación integral, acompañamiento espiritual y voluntariado social.
+              </p>
             </article>
             <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Visión</h3>
-              <p className={styles.pending}>Texto pendiente: aquí va la visión oficial de la Pastoral Universitaria.</p>
+              <h3 className={styles.cardTitle}>Cómo trabajamos</h3>
+              <p className={styles.text}>
+                Unimos el saber con la espiritualidad, el servicio a los demás, el liderazgo comunitario, el compromiso cívico y la
+                formación integral. La anima el Departamento de Pastoral junto con toda la comunidad universitaria.
+              </p>
             </article>
           </div>
         </section>

@@ -160,12 +160,6 @@
   line-height: 1.55;
 }
 
-.pending {
-  composes: text;
-  border-left: 3px solid var(--color-bg-surface);
-  padding-left: var(--space-3);
-}
-
 .cta {
   display: flex;
   align-items: center;

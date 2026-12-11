@@ -127,6 +127,10 @@ describe('LandingPage · catálogo público sin sesión (HU-M2-08)', () => {
       expect(new Headers(init?.headers).has('Authorization')).toBe(false)
     }
 
+    // La presentación de la Pastoral sigue la página oficial de la UCB Santa Cruz, sin textos pendientes.
+    expect(screen.getByText('Quiénes somos')).toBeInTheDocument()
+    expect(screen.queryByText(/Texto pendiente/)).toBeNull()
+
     fireEvent.click(screen.getByRole('button', { name: 'Crear mi cuenta' }))
     expect(window.location.pathname).toBe('/registro')
   })
