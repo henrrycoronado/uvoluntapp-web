@@ -1,3 +1,5 @@
+import { API_BASE_URL } from '../config/runtime'
+
 export interface ProblemDetails {
   type: string
   title: string
@@ -19,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
+const baseUrl = API_BASE_URL
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'

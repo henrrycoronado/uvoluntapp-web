@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { GOOGLE_CLIENT_ID } from '../../shared/config/runtime'
 
 interface GoogleCredentialResponse {
   credential: string
@@ -20,7 +21,7 @@ declare global {
 }
 
 const SCRIPT_ID = 'google-identity-services'
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+const clientId = GOOGLE_CLIENT_ID
 
 function loadScript(): Promise<void> {
   if (window.google) return Promise.resolve()
