@@ -239,7 +239,7 @@ function RescheduleHistory({ token, activityId }: { token: string; activityId: s
 }
 
 /**
- * Responsables de la actividad. De programa: se delegan líderes operativos que ya pertenecen al programa (SCRUM-122).
+ * Responsables de la actividad. De programa: el ADMIN o el líder del programa delegan líderes operativos en ella (HU-M2-12).
  * Libre: el ADMIN asigna un líder de programa como responsable.
  */
 function Delegations({ token, activity, can }: { token: string; activity: Activity; can: Capabilities }) {
@@ -248,17 +248,18 @@ function Delegations({ token, activity, can }: { token: string; activity: Activi
 }
 
 function ProgramDelegations({ token, activity, programId }: { token: string; activity: Activity; programId: string }) {
-  const [team, reload] = useLoad(() => planningApi.programs.team(token, programId))
+  const [data, reload] = useLoad(() => Promise.all([planningApi.programs.team(token, programId), consoleApi.users.list(token)]))
   const [userId, setUserId] = useState('')
   const { message, run } = useAction()
 
-  if (team.status === 'loading') return <p className={styles.muted}>Cargando equipo…</p>
-  if (team.status === 'error') return <p role="alert" className={styles.alert}>{team.message}</p>
+  if (data.status === 'loading') return <p className={styles.muted}>Cargando equipo…</p>
+  if (data.status === 'error') return <p role="alert" className={styles.alert}>{data.message}</p>
 
-  const delegated = team.data.filter((m) => m.scope === 'ACTIVITY' && m.scopeId === activity.id)
-  const candidates = team.data.filter(
-    (m) => m.role === 'OPERATIONAL_LEADER' && m.scope === 'PROGRAM' && !delegated.some((d) => d.userId === m.userId),
-  )
+  const [team, users] = data.data
+  const delegated = team.filter((m) => m.role === 'OPERATIONAL_LEADER' && m.scope === 'ACTIVITY' && m.scopeId === activity.id)
+  // Cualquier cuenta activa puede ser delegada; quienes ya lideran el programa no lo necesitan.
+  const leaders = new Set(team.filter((m) => m.scope === 'PROGRAM').map((m) => m.userId))
+  const candidates = users.items.filter((u) => u.accountStatus === 'ACTIVE' && !leaders.has(u.id) && !delegated.some((d) => d.userId === u.id))
 
   return (
     <div className={planning.fieldset} role="group" aria-label="Líderes operativos delegados">
@@ -279,33 +280,29 @@ function ProgramDelegations({ token, activity, programId }: { token: string; act
           ))}
         </ul>
       )}
-      {candidates.length === 0 ? (
-        <p className={styles.muted}>Para delegar, primero suma líderes operativos al programa en “Equipo del programa”.</p>
-      ) : (
-        <div className={styles.actions}>
-          <Field label="Líder operativo del programa">
-            {(id) => (
-              <select id={id} className={styles.select} value={userId} onChange={(e) => setUserId(e.target.value)}>
-                <option value="">Elige una persona</option>
-                {candidates.map((m) => <option key={m.userId} value={m.userId}>{m.fullName}</option>)}
-              </select>
-            )}
-          </Field>
-          <Button
-            size="sm"
-            disabled={!userId}
-            onClick={() =>
-              run(
-                () => planningApi.delegations.assign(token, { userId, role: 'OPERATIONAL_LEADER', scope: 'ACTIVITY', scopeId: activity.id }),
-                'Líder operativo delegado.',
-                () => { setUserId(''); reload() },
-              )
-            }
-          >
-            Delegar
-          </Button>
-        </div>
-      )}
+      <div className={styles.actions}>
+        <Field label="Persona a delegar">
+          {(id) => (
+            <select id={id} className={styles.select} value={userId} onChange={(e) => setUserId(e.target.value)}>
+              <option value="">Elige una persona activa</option>
+              {candidates.map((u) => <option key={u.id} value={u.id}>{u.firstName} {u.lastName} · {u.email}</option>)}
+            </select>
+          )}
+        </Field>
+        <Button
+          size="sm"
+          disabled={!userId}
+          onClick={() =>
+            run(
+              () => planningApi.delegations.assign(token, { userId, role: 'OPERATIONAL_LEADER', scope: 'ACTIVITY', scopeId: activity.id }),
+              'Líder operativo delegado.',
+              () => { setUserId(''); reload() },
+            )
+          }
+        >
+          Delegar
+        </Button>
+      </div>
       <Feedback message={message} />
     </div>
   )

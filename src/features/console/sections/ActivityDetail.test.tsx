@@ -47,7 +47,7 @@ const activity = (over: Partial<Activity> = {}): Activity =>
 
 const team = [
   { assignmentId: 't1', userId: 'lp', fullName: 'Lía Programa', email: 'lia@ucb.edu.bo', role: 'PROGRAM_LEADER', scope: 'PROGRAM', scopeId: 'p1', grantedBy: 'adm' },
-  { assignmentId: 't2', userId: 'op', fullName: 'Omar Operativo', email: 'omar@ucb.edu.bo', role: 'OPERATIONAL_LEADER', scope: 'PROGRAM', scopeId: 'p1', validUntil: '2027-01-31T00:00:00Z' },
+  { assignmentId: 't2', userId: 'lp2', fullName: 'Leo Programa', email: 'leo@ucb.edu.bo', role: 'PROGRAM_LEADER', scope: 'PROGRAM', scopeId: 'p1', validUntil: '2027-01-31T00:00:00Z' },
   { assignmentId: 't3', userId: 'op', fullName: 'Omar Operativo', email: 'omar@ucb.edu.bo', role: 'OPERATIONAL_LEADER', scope: 'ACTIVITY', scopeId: 'a9', activityTitle: 'Vigilia' },
 ]
 
@@ -59,7 +59,15 @@ function stub(handler: (url: string, method: string) => Response | undefined = (
     if (custom) return custom
     if (u.endsWith('/reschedules') && method === 'GET') return json([])
     if (u.includes('/team')) return json(team)
-    if (u.includes('/users')) return json(page([{ id: 'adm', email: 'adm@ucb.edu.bo', firstName: 'Ada', lastName: 'Admin', accountStatus: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z' }]))
+    if (u.includes('/users'))
+      return json(
+        page([
+          { id: 'adm', email: 'adm@ucb.edu.bo', firstName: 'Ada', lastName: 'Admin', accountStatus: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z' },
+          { id: 'lp', email: 'lia@ucb.edu.bo', firstName: 'Lía', lastName: 'Programa', accountStatus: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z' },
+          { id: 'eva', email: 'eva@ucb.edu.bo', firstName: 'Eva', lastName: 'Mora', accountStatus: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z' },
+          { id: 'off', email: 'off@ucb.edu.bo', firstName: 'Sin', lastName: 'Cuenta', accountStatus: 'SUSPENDED', createdAt: '2026-01-01T00:00:00Z' },
+        ]),
+      )
     if (u.includes('/role-assignments')) return json(page([]))
     return json({})
   })
@@ -202,25 +210,36 @@ describe('Equipo y delegaciones (HU-M2-12)', () => {
     { id: 'p2', name: 'Liturgia', status: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z', canManage: false },
   ] as PlanningProgram[]
 
-  it('el líder ve el equipo, solo revoca operativos y solo suma operativos', async () => {
-    const fetchMock = stub((url) => (url.includes('/programs?') || url.endsWith('/programs') ? json(page(programs)) : undefined))
+  it('el líder ve líderes de programa y delegaciones; solo revoca delegaciones y no suma líderes', async () => {
+    stub((url) => (url.includes('/programs?') || url.endsWith('/programs') ? json(page(programs)) : undefined))
     render(<TeamSection token="t" can={leader} access="edit" />)
 
     fireEvent.change(await screen.findByLabelText('Programa'), { target: { value: 'p1' } })
     expect(await screen.findByText('Lía Programa')).toBeInTheDocument()
+    expect(screen.getByText('Leo Programa')).toBeInTheDocument()
     expect(screen.getByText('Sin vencimiento')).toBeInTheDocument()
     expect(screen.getByText('Ada Admin')).toBeInTheDocument()
     expect(screen.getByText('Omar Operativo · Vigilia')).toBeInTheDocument()
-    // Revocar solo en las filas del operativo: la del programa y su delegación.
-    expect(screen.getAllByRole('button', { name: 'Revocar' })).toHaveLength(2)
+    // Solo la delegación operativa se revoca; los líderes de programa los gestiona el ADMIN.
+    expect(screen.getAllByRole('button', { name: 'Revocar' })).toHaveLength(1)
+    expect(screen.queryByRole('form', { name: 'Sumar líder de programa' })).toBeNull()
+    expect(screen.getByText(/Los líderes operativos se delegan en cada actividad/)).toBeInTheDocument()
+  })
 
-    const role = await screen.findByLabelText('Rol en el programa')
-    expect(within(role).getAllByRole('option').map((o) => o.textContent)).toEqual(['Líder operativo'])
-    fireEvent.change(screen.getByLabelText('Persona'), { target: { value: 'adm' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sumar al equipo' }))
+  it('el ADMIN suma un líder de programa', async () => {
+    const fetchMock = stub((url) => (url.includes('/programs?') || url.endsWith('/programs') ? json(page(programs)) : undefined))
+    render(<TeamSection token="t" can={admin} access="edit" />)
 
-    expect(await screen.findByText('Líder operativo sumado al programa.')).toBeInTheDocument()
-    expect(calls(fetchMock).find((c) => c.url.endsWith('/role-assignments') && c.method === 'POST')?.body).toEqual({ userId: 'adm', role: 'OPERATIONAL_LEADER', scope: 'PROGRAM', scopeId: 'p1' })
+    fireEvent.change(await screen.findByLabelText('Programa'), { target: { value: 'p1' } })
+    const form = await screen.findByRole('form', { name: 'Sumar líder de programa' })
+    const select = within(form).getByLabelText('Persona')
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Elige una persona', 'Ada Admin · adm@ucb.edu.bo', 'Eva Mora · eva@ucb.edu.bo'])
+    expect(screen.getAllByRole('button', { name: 'Revocar' })).toHaveLength(3)
+    fireEvent.change(select, { target: { value: 'eva' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Sumar líder de programa' }))
+
+    expect(await screen.findByText('Líder de programa sumado al programa.')).toBeInTheDocument()
+    expect(calls(fetchMock).find((c) => c.url.endsWith('/role-assignments') && c.method === 'POST')?.body).toEqual({ userId: 'eva', role: 'PROGRAM_LEADER', scope: 'PROGRAM', scopeId: 'p1' })
   })
 
   it('en un programa ajeno solo consulta', async () => {
@@ -233,19 +252,20 @@ describe('Equipo y delegaciones (HU-M2-12)', () => {
     expect(screen.queryByRole('form', { name: 'Sumar al equipo' })).toBeNull()
   })
 
-  it('en una actividad del programa se delega a un operativo del equipo', async () => {
+  it('en una actividad del programa se delega como líder operativo a una cuenta activa', async () => {
     const fetchMock = stub()
     renderDetail(activity({ status: 'PUBLISHED' }))
 
     const group = await screen.findByRole('group', { name: 'Líderes operativos delegados' })
     expect(within(group).getByText(/Nadie delegado todavía/)).toBeInTheDocument()
-    const select = within(group).getByLabelText('Líder operativo del programa')
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Elige una persona', 'Omar Operativo'])
-    fireEvent.change(select, { target: { value: 'op' } })
+    const select = within(group).getByLabelText('Persona a delegar')
+    // Ni los líderes del programa ni las cuentas suspendidas son candidatos.
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Elige una persona activa', 'Ada Admin · adm@ucb.edu.bo', 'Eva Mora · eva@ucb.edu.bo'])
+    fireEvent.change(select, { target: { value: 'eva' } })
     fireEvent.click(within(group).getByRole('button', { name: 'Delegar' }))
 
     expect(await within(group).findByText('Líder operativo delegado.')).toBeInTheDocument()
-    expect(calls(fetchMock).find((c) => c.url.endsWith('/role-assignments') && c.method === 'POST')?.body).toEqual({ userId: 'op', role: 'OPERATIONAL_LEADER', scope: 'ACTIVITY', scopeId: 'a1' })
+    expect(calls(fetchMock).find((c) => c.url.endsWith('/role-assignments') && c.method === 'POST')?.body).toEqual({ userId: 'eva', role: 'OPERATIONAL_LEADER', scope: 'ACTIVITY', scopeId: 'a1' })
   })
 
   it('en una actividad libre el ADMIN asigna un líder responsable', async () => {
