@@ -10,6 +10,7 @@ import { activityPlace, activityStatusLabels, dayRange, formatSchedule } from '.
 import consoleStyles from '../console/console.module.css'
 import styles from './planning.module.css'
 import programStyles from './programs.module.css'
+import { fallbackCover } from './covers'
 
 type Load<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; message: string }
 
@@ -63,10 +64,6 @@ export function CatalogPrograms({ header, initialOpenId, onSeeActivities, onOpen
     </>
   )
 }
-
-/** Fotos ilustrativas del Figma para programas que aún no tienen portada; se elige una fija por programa. */
-const illustrative = ['/brand/programa-1.jpg', '/brand/programa-2.jpg', '/brand/programa-3.jpg', '/brand/hero-voluntariado.jpg']
-const fallbackCover = (id: string) => illustrative[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % illustrative.length]
 
 export function ProgramImage({ program, banner = false }: { program: CatalogProgram; banner?: boolean }) {
   const src = program.imageUrl ? imageSrc(program.imageUrl) : fallbackCover(program.id)
@@ -143,6 +140,18 @@ function ProgramDetail({ program: p, onBack, onSeeActivities, onOpenActivity }: 
 
 const FREE = '__libres__'
 
+/** Primero lo que está en curso y lo próximo; al final lo finalizado o cancelado. */
+const rank = (a: CatalogActivity) => (a.status === 'IN_PROGRESS' ? 0 : a.status === 'PUBLISHED' ? 1 : 2)
+
+/** Etiqueta de estado de la tarjeta (Figma: verde publicada o en curso, gris finalizada, rojo cancelada). */
+const statusChip: Record<CatalogActivity['status'], string> = {
+  DRAFT: styles.chip,
+  PUBLISHED: styles.pillOk,
+  IN_PROGRESS: styles.pillLive,
+  FINISHED: styles.pillMuted,
+  CANCELLED: styles.pillDanger,
+}
+
 /**
  * Actividades publicadas o en ejecución, en lista o calendario con los mismos filtros (SCRUM-52).
  * Las de programa se agrupan por programa; las libres, por su etiqueta de grupo.
@@ -193,15 +202,10 @@ export function CatalogActivities({ initialProgramId, initialPeriodId, initialFr
     [periodId, programId, status, from, to],
   )
 
-  const groups = useMemo(() => {
-    if (activities.status !== 'ready') return []
-    const map = new Map<string, CatalogActivity[]>()
-    for (const a of activities.data.items) {
-      const key = a.programName ?? (a.groupLabel ? `Libre · ${a.groupLabel}` : 'Actividades libres')
-      map.set(key, [...(map.get(key) ?? []), a])
-    }
-    return [...map.entries()]
-  }, [activities])
+  const sorted = useMemo(
+    () => (activities.status === 'ready' ? [...activities.data.items].sort((a, b) => rank(a) - rank(b) || a.startsAt.localeCompare(b.startsAt)) : []),
+    [activities],
+  )
 
   if (open) {
     return (
@@ -220,6 +224,8 @@ export function CatalogActivities({ initialProgramId, initialPeriodId, initialFr
 
   return (
     <div className={styles.group}>
+      <section className={styles.filterCard} aria-labelledby="activity-filters">
+      <h2 id="activity-filters" className={styles.filterTitle}>Filtra las actividades disponibles</h2>
       <div className={styles.filters} role="search" aria-label="Filtrar actividades">
         <label className={consoleStyles.label}>
           <span>Periodo</span>
@@ -259,6 +265,14 @@ export function CatalogActivities({ initialProgramId, initialPeriodId, initialFr
           <button type="button" className={styles.segment} aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}>Calendario</button>
         </div>
       </div>
+      </section>
+
+      {activities.status === 'ready' && activities.data.items.length > 0 && (
+        <div className={styles.countLine}>
+          <strong>{activities.data.items.length} {activities.data.items.length === 1 ? 'actividad' : 'actividades'}</strong>
+          {periods.status === 'ready' && periods.data.find((p) => p.status === 'ACTIVE') && <span>Período actual · {periods.data.find((p) => p.status === 'ACTIVE')?.label}</span>}
+        </div>
+      )}
 
       {activities.status === 'loading' && <p className={styles.hint}>Cargando actividades…</p>}
       {activities.status === 'error' && <p role="alert" className={styles.warnings}>{activities.message}</p>}
@@ -268,34 +282,24 @@ export function CatalogActivities({ initialProgramId, initialPeriodId, initialFr
       {activities.status === 'ready' && activities.data.items.length > 0 && view === 'calendar' && (
         <ActivityCalendar items={activities.data.items} onOpen={(id) => { setView('list'); setOpen(id) }} />
       )}
-      {activities.status === 'ready' && view === 'list' &&
-        groups.map(([title, items]) => (
-          <section key={title} className={styles.group} aria-label={title}>
-            <h3 className={styles.groupTitle}>{title}</h3>
-            <ul className={detail.cards}>
-              {items.map((a) => (
-                <li key={a.id} className={detail.row}>
-                  {a.imageUrl ? (
-                    <img className={detail.thumb} src={imageSrc(a.imageUrl)} alt="" loading="lazy" />
-                  ) : (
-                    <span className={detail.thumbEmpty} aria-hidden="true" />
-                  )}
-                  <div className={detail.rowMeta}>
-                    <h4 className={detail.rowTitle}>{a.title}</h4>
-                    <span>{formatSchedule(a.startsAt, a.endsAt)} · {activityPlace(a)}</span>
-                    <span>{a.requiresRegistration ? (a.participation.groups.length > 0 ? 'Con inscripción previa por grupo' : a.capacity ? `Cupo: ${a.capacity}` : 'Requiere registro previo') : 'Sin registro previo'}</span>
-                  </div>
-                  <div className={detail.rowSide}>
-                    <span className={a.status === 'IN_PROGRESS' ? styles.chipLive : styles.chip}>{activityStatusLabels[a.status]}</span>
-                    <button type="button" className={detail.link} onClick={() => setOpen(a.id)} aria-label={`Ver actividad ${a.title}`}>
-                      Ver actividad →
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      {activities.status === 'ready' && view === 'list' && (
+        <ul className={detail.cards}>
+          {sorted.map((a) => (
+            <li key={a.id} className={detail.row}>
+              <img className={detail.thumb} src={a.imageUrl ? imageSrc(a.imageUrl) : fallbackCover(a.id)} alt="" loading="lazy" />
+              <div className={detail.rowMeta}>
+                <h3 className={detail.rowTitle}>{a.title}</h3>
+                <span>{a.programName ?? (a.groupLabel ? `Libre · ${a.groupLabel}` : 'Sin programa asociado')} · {formatSchedule(a.startsAt, a.endsAt)} · {activityPlace(a)}</span>
+                <span>{a.requiresRegistration ? (a.participation.groups.length > 0 ? 'Con inscripción previa por grupo' : a.capacity ? `Cupo: ${a.capacity}` : 'Requiere registro previo') : 'Sin registro previo'}</span>
+                <button type="button" className={detail.link} onClick={() => setOpen(a.id)} aria-label={`Ver actividad ${a.title}`}>
+                  Ver detalle →
+                </button>
+              </div>
+              <span className={statusChip[a.status]}>{activityStatusLabels[a.status]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

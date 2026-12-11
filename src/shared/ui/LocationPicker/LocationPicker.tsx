@@ -12,11 +12,14 @@ export interface LocationPickerProps {
   longitude: number | null
   /** Radio de marcación en metros, solo para dibujarlo. */
   radiusM?: number | null
-  onChange: (latitude: number, longitude: number) => void
+  /** Sin onChange el mapa es solo de consulta: no se puede mover el punto. */
+  onChange?: (latitude: number, longitude: number) => void
+  /** Alto del mapa en rem (18 por defecto). */
+  height?: number
 }
 
 /** Mapa de OpenStreetMap para elegir el punto del lugar con un clic; el punto también se puede arrastrar. */
-export function LocationPicker({ latitude, longitude, radiusM, onChange }: LocationPickerProps) {
+export function LocationPicker({ latitude, longitude, radiusM, onChange, height }: LocationPickerProps) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const marker = useRef<L.Marker | null>(null)
@@ -32,7 +35,7 @@ export function LocationPicker({ latitude, longitude, radiusM, onChange }: Locat
       maxZoom: 19,
       attribution: '&copy; colaboradores de OpenStreetMap',
     }).addTo(instance)
-    instance.on('click', (e: L.LeafletMouseEvent) => change.current(round(e.latlng.lat), round(e.latlng.lng)))
+    instance.on('click', (e: L.LeafletMouseEvent) => change.current?.(round(e.latlng.lat), round(e.latlng.lng)))
     map.current = instance
     return () => {
       instance.remove()
@@ -61,10 +64,10 @@ export function LocationPicker({ latitude, longitude, radiusM, onChange }: Locat
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       })
-      marker.current = L.marker(point, { icon, draggable: true, keyboard: false }).addTo(instance)
+      marker.current = L.marker(point, { icon, draggable: !!change.current, keyboard: false }).addTo(instance)
       marker.current.on('dragend', () => {
         const at = marker.current?.getLatLng()
-        if (at) change.current(round(at.lat), round(at.lng))
+        if (at) change.current?.(round(at.lat), round(at.lng))
       })
     } else {
       marker.current.setLatLng(point)
@@ -76,5 +79,13 @@ export function LocationPicker({ latitude, longitude, radiusM, onChange }: Locat
     if (!instance.getBounds().contains(point)) instance.panTo(point)
   }, [latitude, longitude, radiusM])
 
-  return <div ref={container} className={styles.map} role="application" aria-label="Mapa para elegir la ubicación: haz clic en el lugar del evento" />
+  return (
+    <div
+      ref={container}
+      className={styles.map}
+      style={height ? { height: `${height}rem` } : undefined}
+      role={onChange ? 'application' : 'img'}
+      aria-label={onChange ? 'Mapa para elegir la ubicación: haz clic en el lugar del evento' : 'Mapa con la ubicación del evento'}
+    />
+  )
 }

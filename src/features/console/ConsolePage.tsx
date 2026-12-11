@@ -58,7 +58,10 @@ export function ConsolePage() {
     >
       {selected === 'perfil' || !current ? (
         <>
-          <h1 className={styles.heading}>Perfil</h1>
+          <div>
+            <h1 className={styles.heading}>Mi perfil</h1>
+            <p className={styles.summary}>Administra tu identidad y datos de contacto. Solo puedes modificar tu propia información.</p>
+          </div>
           <ProfileSection token={token} profile={profile} onSaved={reloadUser} />
         </>
       ) : (

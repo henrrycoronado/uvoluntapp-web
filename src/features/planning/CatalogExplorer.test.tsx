@@ -20,7 +20,7 @@ describe('catálogo público', () => {
 
     render(<CatalogActivities />)
     expect(await screen.findByText('Colecta')).toBeInTheDocument()
-    expect(screen.getByText('Libre · Navidad')).toBeInTheDocument()
+    expect(screen.getByText(/Libre · Navidad/)).toBeInTheDocument()
     // Criterio 3 de HU-M2-08: se filtra por cualquiera de los estados públicos (nunca borrador).
     const estado = screen.getByLabelText('Estado')
     expect([...estado.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Todos los estados', 'Próximas', 'En ejecución', 'Finalizadas', 'Canceladas'])

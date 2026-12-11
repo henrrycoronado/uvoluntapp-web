@@ -8,9 +8,11 @@
 }
 
 .mapsLink {
+  justify-self: start;
   color: var(--color-success-text);
+  font-size: 13px;
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .mapsLink:focus-visible {
@@ -92,4 +94,9 @@
 .dialogActions {
   display: flex;
   justify-content: flex-end;
+}
+
+.preview {
+  display: grid;
+  gap: var(--space-3);
 }
