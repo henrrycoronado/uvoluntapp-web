@@ -75,7 +75,7 @@ interface CatalogActivitiesProps {
 export function CatalogActivities({ initialProgramId, token, onLogin, openId, onOpenChange }: CatalogActivitiesProps) {
   const [periodId, setPeriodId] = useState('')
   const [programId, setProgramId] = useState(initialProgramId ?? '')
-  const [status, setStatus] = useState<'' | 'PUBLISHED' | 'IN_PROGRESS'>('')
+  const [status, setStatus] = useState<'' | 'PUBLISHED' | 'IN_PROGRESS' | 'FINISHED' | 'CANCELLED'>('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [view, setView] = useState<'list' | 'calendar'>('list')
@@ -151,9 +151,11 @@ export function CatalogActivities({ initialProgramId, token, onLogin, openId, on
         <label className={consoleStyles.label}>
           <span>Estado</span>
           <select className={consoleStyles.select} value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-            <option value="">Publicadas y en ejecución</option>
+            <option value="">Todos los estados</option>
             <option value="PUBLISHED">Próximas</option>
             <option value="IN_PROGRESS">En ejecución</option>
+            <option value="FINISHED">Finalizadas</option>
+            <option value="CANCELLED">Canceladas</option>
           </select>
         </label>
         <label className={consoleStyles.label}>
