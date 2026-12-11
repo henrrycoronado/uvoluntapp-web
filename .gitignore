@@ -25,3 +25,6 @@ Thumbs.db
 CLAUDE.md
 AGENTS.md
 scripts/e2e/
+
+# Informe de cobertura de Vitest
+coverage/
