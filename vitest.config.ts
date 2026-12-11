@@ -16,6 +16,7 @@ const modules: Record<string, string[]> = {
     'src/features/console/access.test.ts',
     'src/features/console/sections/RolesSection.test.tsx',
     'src/features/console/sections/UsersSection.test.tsx',
+    'src/features/profile/**/*.test.{ts,tsx}',
     'src/shared/session/**/*.test.{ts,tsx}',
   ],
   // M2 · Programas, actividades, periodos y catálogo
