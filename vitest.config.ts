@@ -14,17 +14,21 @@ const modules: Record<string, string[]> = {
   M1: [
     'src/features/auth/**/*.test.{ts,tsx}',
     'src/features/console/access.test.ts',
+    'src/features/console/sections/AdminSections.test.tsx',
     'src/features/console/sections/RolesSection.test.tsx',
     'src/features/console/sections/UsersSection.test.tsx',
+    'src/features/profile/**/*.test.{ts,tsx}',
     'src/shared/session/**/*.test.{ts,tsx}',
   ],
   // M2 · Programas, actividades, periodos y catálogo
   M2: [
     'src/features/console/sections/ActivitiesSection.test.tsx',
+    'src/features/console/sections/ActivityDetail.test.tsx',
     'src/features/console/sections/PeriodsSection.test.tsx',
     'src/features/console/sections/ProgramsSection.test.tsx',
     'src/features/planning/ActivityForm.test.tsx',
     'src/features/planning/CatalogExplorer.test.tsx',
+    'src/features/planning/PlanningViews.test.tsx',
   ],
   // M4 · Inscripción previa y participación
   M4: [
@@ -42,6 +46,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
+    // Cobertura: npm run test:coverage (informe de texto y HTML en coverage/).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/api/generated/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'html'],
+    },
     projects: [
       ...Object.entries(modules).map(([name, include]) => ({
         extends: true as const,

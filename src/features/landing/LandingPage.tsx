@@ -1,5 +1,6 @@
 import { navigate } from '../../app/navigation'
 import { CatalogActivities, CatalogPrograms } from '../planning/CatalogExplorer'
+import { pastoralIntro } from '../../shared/content/pastoral'
 import styles from './landing.module.css'
 
 const steps = [
@@ -72,14 +73,12 @@ export function LandingPage() {
         <section className={styles.block} aria-labelledby="pastoral">
           <h2 id="pastoral" className={styles.blockTitle}>La Pastoral Universitaria</h2>
           <div className={styles.grid}>
-            <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Misión</h3>
-              <p className={styles.pending}>Texto pendiente: aquí va la misión oficial de la Pastoral Universitaria.</p>
-            </article>
-            <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Visión</h3>
-              <p className={styles.pending}>Texto pendiente: aquí va la visión oficial de la Pastoral Universitaria.</p>
-            </article>
+            {pastoralIntro.map((item) => (
+              <article key={item.title} className={styles.card}>
+                <h3 className={styles.cardTitle}>{item.title}</h3>
+                <p className={styles.text}>{item.text}</p>
+              </article>
+            ))}
           </div>
         </section>
 

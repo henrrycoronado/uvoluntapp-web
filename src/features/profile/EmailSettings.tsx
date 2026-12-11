@@ -10,8 +10,13 @@ import styles from './profile.module.css'
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null
 
+/** La contraseña actual incorrecta llega como 403 INVALID_PASSWORD: la sesión sigue vigente (un 401 la cerraría). */
+function isInvalidPassword(caught: unknown): boolean {
+  return caught instanceof ApiError && caught.status === 403 && caught.problem.code === 'INVALID_PASSWORD'
+}
+
 function errorText(caught: unknown, codeStep: boolean): string {
-  if (caught instanceof ApiError && caught.status === 401) return 'La contraseña no es correcta.'
+  if (isInvalidPassword(caught)) return 'La contraseña no es correcta.'
   if (caught instanceof ApiError && caught.status === 422) {
     return codeStep ? 'El código es incorrecto o ya venció.' : 'No se puede usar ese correo. Prueba con otro.'
   }

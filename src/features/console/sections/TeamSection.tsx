@@ -14,8 +14,9 @@ import { useLoad } from './useLoad'
 const roleLabels = { PROGRAM_LEADER: 'Líder de programa', OPERATIONAL_LEADER: 'Líder operativo' } as const
 
 /**
- * Agregación a programas (SCRUM-122): equipo de líderes de cada programa. El ADMIN asigna líderes de programa;
- * el ADMIN y el líder del programa asignan líderes operativos. Toda asignación se revoca con efecto inmediato.
+ * Equipo de cada programa (HU-M2-12): los líderes de programa vigentes con otorgante y vigencia, y los líderes
+ * operativos en las actividades donde están delegados. Solo el ADMIN concede o revoca líderes de programa; las
+ * delegaciones operativas se hacen desde cada actividad. Toda asignación se revoca con efecto inmediato.
  */
 export function TeamSection({ token, can, access }: { token: string; can: Capabilities; access: Access }) {
   const [programs] = useLoad(() => planningApi.programs.list(token))
@@ -60,9 +61,10 @@ function Team({ token, program, can, editable }: { token: string; program: Plann
   if (team.status === 'loading') return <p className={styles.muted}>Cargando equipo…</p>
   if (team.status === 'error') return <p role="alert" className={styles.alert}>{team.message}</p>
 
-  const members = team.data.filter((m) => m.scope === 'PROGRAM')
+  // Los operativos solo existen por actividad (HU-M2-12); se ignoran asignaciones antiguas con ámbito de programa.
+  const members = team.data.filter((m) => m.scope === 'PROGRAM' && m.role === 'PROGRAM_LEADER')
   const delegations = team.data.filter((m) => m.scope === 'ACTIVITY')
-  const canRevoke = (m: TeamMember) => editable && (can.isAdmin || m.role === 'OPERATIONAL_LEADER')
+  const canRevoke = (m: TeamMember) => editable && (can.isAdmin || m.scope === 'ACTIVITY')
   const revoke = (m: TeamMember) => run(() => planningApi.delegations.revoke(token, m.assignmentId), 'Asignación revocada.', reload)
 
   return (
@@ -70,7 +72,7 @@ function Team({ token, program, can, editable }: { token: string; program: Plann
       {!editable && <p className={styles.muted}>Solo consulta: el equipo lo gestionan un ADMIN y los líderes de este programa.</p>}
       <Feedback message={message} />
       {members.length === 0 ? (
-        <p className={styles.muted}>El programa aún no tiene líderes asignados.</p>
+        <p className={styles.muted}>El programa aún no tiene líderes de programa asignados.</p>
       ) : (
         <table className={styles.table}>
           <thead>
@@ -110,7 +112,10 @@ function Team({ token, program, can, editable }: { token: string; program: Plann
         </div>
       )}
 
-      {editable && <AddMember token={token} program={program} can={can} existing={members} onAdded={reload} run={run} />}
+      {editable && (
+        <p className={styles.muted}>Los líderes operativos se delegan en cada actividad, desde su detalle en Actividades.</p>
+      )}
+      {editable && can.isAdmin && <AddMember token={token} program={program} existing={members} onAdded={reload} run={run} />}
     </>
   )
 }
@@ -118,31 +123,29 @@ function Team({ token, program, can, editable }: { token: string; program: Plann
 interface AddMemberProps {
   token: string
   program: PlanningProgram
-  can: Capabilities
   existing: TeamMember[]
   onAdded: () => void
   run: ReturnType<typeof useAction>['run']
 }
 
-function AddMember({ token, program, can, existing, onAdded, run }: AddMemberProps) {
+/** Solo el ADMIN suma líderes de programa (criterio 2 de HU-M2-12). */
+function AddMember({ token, program, existing, onAdded, run }: AddMemberProps) {
   const [users] = useLoad(() => consoleApi.users.list(token))
-  const roles = can.isAdmin ? (['OPERATIONAL_LEADER', 'PROGRAM_LEADER'] as const) : (['OPERATIONAL_LEADER'] as const)
-  const [role, setRole] = useState<TeamMember['role']>(roles[0])
   const [userId, setUserId] = useState('')
 
   if (users.status !== 'ready') return users.status === 'error' ? <p role="alert" className={styles.alert}>{users.message}</p> : null
 
-  const candidates = users.data.items.filter((u) => u.accountStatus === 'ACTIVE' && !existing.some((m) => m.userId === u.id && m.role === role))
+  const candidates = users.data.items.filter((u) => u.accountStatus === 'ACTIVE' && !existing.some((m) => m.userId === u.id))
 
   return (
     <form
       className={styles.formRow}
-      aria-label="Sumar al equipo"
+      aria-label="Sumar líder de programa"
       onSubmit={(e) => {
         e.preventDefault()
         void run(
-          () => planningApi.delegations.assign(token, { userId, role, scope: 'PROGRAM', scopeId: program.id }),
-          `${roleLabels[role]} sumado al programa.`,
+          () => planningApi.delegations.assign(token, { userId, role: 'PROGRAM_LEADER', scope: 'PROGRAM', scopeId: program.id }),
+          'Líder de programa sumado al programa.',
           () => { setUserId(''); onAdded() },
         )
       }}
@@ -155,14 +158,7 @@ function AddMember({ token, program, can, existing, onAdded, run }: AddMemberPro
           </select>
         )}
       </Field>
-      <Field label="Rol en el programa">
-        {(id) => (
-          <select id={id} className={styles.select} value={role} onChange={(e) => setRole(e.target.value as TeamMember['role'])}>
-            {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
-          </select>
-        )}
-      </Field>
-      <Button type="submit" disabled={!userId}>Sumar al equipo</Button>
+      <Button type="submit" disabled={!userId}>Sumar líder de programa</Button>
     </form>
   )
 }
