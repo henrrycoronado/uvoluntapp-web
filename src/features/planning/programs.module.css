@@ -41,19 +41,6 @@
   display: block;
 }
 
-/* Sin portada: bloque de marca en lugar de la foto. */
-.placeholder {
-  composes: thumb;
-  display: grid;
-  place-items: center;
-  background: var(--color-nav-active);
-}
-
-.placeholder img {
-  width: 2.5rem;
-  opacity: 0.8;
-}
-
 .eyebrow {
   margin: 0;
   font-size: 10px;
@@ -127,18 +114,6 @@
   border-radius: 12px;
   object-fit: cover;
   display: block;
-}
-
-.bannerPlaceholder {
-  composes: banner;
-  display: grid;
-  place-items: center;
-  background: var(--color-nav-active);
-}
-
-.bannerPlaceholder img {
-  width: 4rem;
-  opacity: 0.8;
 }
 
 .layout {

@@ -86,6 +86,11 @@
   display: block;
 }
 
+/* Sin portada cargada: foto ilustrativa del Figma. */
+.pimgEmpty {
+  background: var(--color-bg-surface) url('/brand/programa-1.jpg') center / cover no-repeat;
+}
+
 .pmeta {
   display: flex;
   justify-content: space-between;

@@ -30,9 +30,9 @@ function useCatalog<T>(loader: () => Promise<T>, deps: unknown[]): Load<T> {
 }
 
 /** Programas activos del catálogo público en tarjetas, con su ficha propia (SCRUM-52, prototipos 02 y 03). */
-export function CatalogPrograms({ header, onSeeActivities, onOpenActivity }: { header?: ReactNode; onSeeActivities?: (program: CatalogProgram) => void; onOpenActivity?: (activityId: string) => void }) {
+export function CatalogPrograms({ header, initialOpenId, onSeeActivities, onOpenActivity }: { header?: ReactNode; initialOpenId?: string | null; onSeeActivities?: (program: CatalogProgram) => void; onOpenActivity?: (activityId: string) => void }) {
   const programs = useCatalog(() => planningApi.catalog.programs(), [])
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null)
   if (programs.status === 'loading') return <p className={styles.hint}>Cargando programas…</p>
   if (programs.status === 'error') return <p role="alert" className={styles.warnings}>{programs.message}</p>
   if (programs.data.items.length === 0) return <p className={styles.hint}>Aún no hay programas activos.</p>
@@ -64,15 +64,13 @@ export function CatalogPrograms({ header, onSeeActivities, onOpenActivity }: { h
   )
 }
 
-function ProgramImage({ program, banner = false }: { program: CatalogProgram; banner?: boolean }) {
-  if (program.imageUrl) {
-    return <img className={banner ? programStyles.banner : programStyles.thumb} src={imageSrc(program.imageUrl)} alt={`Portada de ${program.name}`} loading="lazy" />
-  }
-  return (
-    <div className={banner ? programStyles.bannerPlaceholder : programStyles.placeholder} aria-hidden="true">
-      <img src="/brand/logo-small.svg" alt="" />
-    </div>
-  )
+/** Fotos ilustrativas del Figma para programas que aún no tienen portada; se elige una fija por programa. */
+const illustrative = ['/brand/programa-1.jpg', '/brand/programa-2.jpg', '/brand/programa-3.jpg', '/brand/hero-voluntariado.jpg']
+const fallbackCover = (id: string) => illustrative[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % illustrative.length]
+
+export function ProgramImage({ program, banner = false }: { program: CatalogProgram; banner?: boolean }) {
+  const src = program.imageUrl ? imageSrc(program.imageUrl) : fallbackCover(program.id)
+  return <img className={banner ? programStyles.banner : programStyles.thumb} src={src} alt={program.imageUrl ? `Portada de ${program.name}` : ''} loading="lazy" />
 }
 
 interface ProgramDetailProps {
@@ -151,6 +149,10 @@ const FREE = '__libres__'
  */
 interface CatalogActivitiesProps {
   initialProgramId?: string
+  initialPeriodId?: string
+  initialFrom?: string
+  /** Actividad abierta al entrar (por ejemplo desde la ficha pública de un programa). */
+  initialOpenId?: string
   token?: string
   onLogin?: () => void
   /** Actividad abierta: si el padre la controla (por ejemplo desde "Mis inscripciones") se recibe aquí. */
@@ -158,14 +160,14 @@ interface CatalogActivitiesProps {
   onOpenChange?: (id: string | null) => void
 }
 
-export function CatalogActivities({ initialProgramId, token, onLogin, openId, onOpenChange }: CatalogActivitiesProps) {
-  const [periodId, setPeriodId] = useState('')
+export function CatalogActivities({ initialProgramId, initialPeriodId, initialFrom, initialOpenId, token, onLogin, openId, onOpenChange }: CatalogActivitiesProps) {
+  const [periodId, setPeriodId] = useState(initialPeriodId ?? '')
   const [programId, setProgramId] = useState(initialProgramId ?? '')
   const [status, setStatus] = useState<'' | 'PUBLISHED' | 'IN_PROGRESS' | 'FINISHED' | 'CANCELLED'>('')
-  const [from, setFrom] = useState('')
+  const [from, setFrom] = useState(initialFrom ?? '')
   const [to, setTo] = useState('')
   const [view, setView] = useState<'list' | 'calendar'>('list')
-  const [innerOpen, setInnerOpen] = useState<string | null>(null)
+  const [innerOpen, setInnerOpen] = useState<string | null>(initialOpenId ?? null)
   const controlled = onOpenChange !== undefined
   const open = controlled ? (openId ?? null) : innerOpen
   const setOpen = (id: string | null) => (controlled ? onOpenChange(id) : setInnerOpen(id))
