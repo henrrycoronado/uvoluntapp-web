@@ -24,9 +24,11 @@ describe('PeriodsSection', () => {
     )
     vi.stubGlobal('fetch', fetchMock)
     render(<PeriodsSection token="t" />)
+    // La lista muestra los periodos cerrados como solo consulta.
+    expect(await screen.findByText('2026-1')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurar período' }))
 
     expect(await screen.findByText(/Período académico activo/)).toBeInTheDocument()
-    expect(screen.getByText(/2026-1/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar y abrir sucesor' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar cierre' }))
 
@@ -38,6 +40,7 @@ describe('PeriodsSection', () => {
   it('no permite un sucesor con el mismo nombre', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(periods))))
     render(<PeriodsSection token="t" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurar período' }))
     await screen.findByText(/Período académico activo/)
     fireEvent.change(screen.getByLabelText('Código sucesor'), { target: { value: '2026-2' } })
     expect(screen.getByRole('button', { name: 'Cerrar y abrir sucesor' })).toBeDisabled()
@@ -50,6 +53,7 @@ describe('PeriodsSection', () => {
         : new Response(JSON.stringify(periods)),
     ))
     render(<PeriodsSection token="t" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurar período' }))
     await screen.findByText(/Período académico activo/)
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar y abrir sucesor' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar cierre' }))

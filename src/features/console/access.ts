@@ -106,6 +106,7 @@ export const sections: SectionDefinition[] = [
   {
     id: 'periodos',
     title: 'Períodos',
+    ownHeading: true,
     summary: 'Periodo académico activo, cierre y apertura del siguiente.',
     feature: 'Planificación',
     live: true,
