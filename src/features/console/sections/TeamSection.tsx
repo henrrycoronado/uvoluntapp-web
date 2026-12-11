@@ -61,7 +61,8 @@ function Team({ token, program, can, editable }: { token: string; program: Plann
   if (team.status === 'loading') return <p className={styles.muted}>Cargando equipo…</p>
   if (team.status === 'error') return <p role="alert" className={styles.alert}>{team.message}</p>
 
-  const members = team.data.filter((m) => m.scope === 'PROGRAM')
+  // Los operativos solo existen por actividad (HU-M2-12); se ignoran asignaciones antiguas con ámbito de programa.
+  const members = team.data.filter((m) => m.scope === 'PROGRAM' && m.role === 'PROGRAM_LEADER')
   const delegations = team.data.filter((m) => m.scope === 'ACTIVITY')
   const canRevoke = (m: TeamMember) => editable && (can.isAdmin || m.scope === 'ACTIVITY')
   const revoke = (m: TeamMember) => run(() => planningApi.delegations.revoke(token, m.assignmentId), 'Asignación revocada.', reload)
