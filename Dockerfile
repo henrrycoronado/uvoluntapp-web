@@ -11,7 +11,8 @@ COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
 USER root
-RUN chown -R nginx:nginx /usr/share/nginx/html
+# Parches de seguridad del sistema base publicados después de la imagen (escaneo Trivy de la CD).
+RUN apk upgrade --no-cache && chown -R nginx:nginx /usr/share/nginx/html
 USER nginx
 EXPOSE 8080
 ENTRYPOINT ["/entrypoint.sh"]
