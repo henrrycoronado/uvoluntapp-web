@@ -40,6 +40,7 @@ export const sections: SectionDefinition[] = [
   {
     id: 'usuarios',
     title: 'Usuarios',
+    ownHeading: true,
     summary: 'Cuentas registradas, su estado y bajas.',
     feature: 'Administración',
     live: true,
