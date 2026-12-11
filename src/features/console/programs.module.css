@@ -174,3 +174,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Tarjeta dentro de un panel: fondo del lienzo para que se distinga (Figma · Responsabilidades por ámbito). */
+.statInset {
+  composes: stat;
+  background: var(--color-bg);
+}

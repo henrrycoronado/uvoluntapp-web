@@ -84,9 +84,9 @@ function ManageRoles({ token, can }: { token: string; can: Capabilities }) {
         <h2 id="scopes" className={page.sectionTitle}>Responsabilidades por ámbito</h2>
         <p className={styles.muted}>Los permisos se conceden por recurso y se evalúan en cada acción. Voluntario es la capacidad automática de toda cuenta activa.</p>
         <div className={page.stats}>
-          <div className={page.stat}><span className={page.statLabel}>ADMIN · Global</span><span className={page.pname}>Gestión institucional completa</span><span className={page.statNote}>Nueva cuenta ADMIN: doble autorización.</span></div>
-          <div className={page.stat}><span className={page.statLabel}>Líder de programa · Programa</span><span className={page.pname}>Gestiona programas asignados</span><span className={page.statNote}>Solo delega liderazgo operativo de su ámbito.</span></div>
-          <div className={page.stat}><span className={page.statLabel}>Líder operativo · Actividad</span><span className={page.pname}>Opera una actividad autorizada</span><span className={page.statNote}>No gestiona programas ni usuarios.</span></div>
+          <div className={page.statInset}><span className={page.statLabel}>ADMIN · Global</span><span className={page.pname}>Gestión institucional completa</span><span className={page.statNote}>Nueva cuenta ADMIN: doble autorización.</span></div>
+          <div className={page.statInset}><span className={page.statLabel}>Líder de programa · Programa</span><span className={page.pname}>Gestiona programas asignados</span><span className={page.statNote}>Solo delega liderazgo operativo de su ámbito.</span></div>
+          <div className={page.statInset}><span className={page.statLabel}>Líder operativo · Actividad</span><span className={page.pname}>Opera una actividad autorizada</span><span className={page.statNote}>No gestiona programas ni usuarios.</span></div>
         </div>
       </section>
 
