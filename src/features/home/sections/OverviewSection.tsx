@@ -3,6 +3,7 @@ import { activeRolesByRank, roleLabels } from '../../../shared/session/roles'
 import { useLoad } from '../../console/sections/useLoad'
 import { planningApi } from '../../planning/api'
 import { activityPlace, formatSchedule } from '../../planning/format'
+import { pastoralIntro } from '../../../shared/content/pastoral'
 import styles from '../home.module.css'
 
 interface OverviewProps {
@@ -76,14 +77,12 @@ export function OverviewSection({ token, profile, onOpen }: OverviewProps) {
       </div>
 
       <div className={styles.pair}>
-        <article className={styles.card}>
-          <h2 className={styles.cardTitle}>Misión</h2>
-          <p className={styles.placeholder}>Texto pendiente: aquí va la misión oficial de la Pastoral Universitaria.</p>
-        </article>
-        <article className={styles.card}>
-          <h2 className={styles.cardTitle}>Visión</h2>
-          <p className={styles.placeholder}>Texto pendiente: aquí va la visión oficial de la Pastoral Universitaria.</p>
-        </article>
+        {pastoralIntro.map((item) => (
+          <article key={item.title} className={styles.card}>
+            <h2 className={styles.cardTitle}>{item.title}</h2>
+            <p className={styles.muted}>{item.text}</p>
+          </article>
+        ))}
       </div>
     </>
   )

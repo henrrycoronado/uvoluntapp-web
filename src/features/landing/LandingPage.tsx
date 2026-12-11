@@ -1,5 +1,6 @@
 import { navigate } from '../../app/navigation'
 import { CatalogActivities, CatalogPrograms } from '../planning/CatalogExplorer'
+import { pastoralIntro } from '../../shared/content/pastoral'
 import styles from './landing.module.css'
 
 const steps = [
@@ -72,20 +73,12 @@ export function LandingPage() {
         <section className={styles.block} aria-labelledby="pastoral">
           <h2 id="pastoral" className={styles.blockTitle}>La Pastoral Universitaria</h2>
           <div className={styles.grid}>
-            <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Quiénes somos</h3>
-              <p className={styles.text}>
-                Es la presencia de la Iglesia en la comunidad universitaria de la UCB Santa Cruz. Une fe, ciencia y cultura con
-                formación integral, acompañamiento espiritual y voluntariado social.
-              </p>
-            </article>
-            <article className={styles.card}>
-              <h3 className={styles.cardTitle}>Cómo trabajamos</h3>
-              <p className={styles.text}>
-                Unimos el saber con la espiritualidad, el servicio a los demás, el liderazgo comunitario, el compromiso cívico y la
-                formación integral. La anima el Departamento de Pastoral junto con toda la comunidad universitaria.
-              </p>
-            </article>
+            {pastoralIntro.map((item) => (
+              <article key={item.title} className={styles.card}>
+                <h3 className={styles.cardTitle}>{item.title}</h3>
+                <p className={styles.text}>{item.text}</p>
+              </article>
+            ))}
           </div>
         </section>
 

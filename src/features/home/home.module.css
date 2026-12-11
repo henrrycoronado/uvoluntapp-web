@@ -58,14 +58,6 @@
   font-weight: 650;
 }
 
-.placeholder {
-  margin: 0;
-  color: var(--color-text-muted);
-  border-left: 3px solid var(--color-bg-surface);
-  padding-left: var(--space-3);
-  line-height: 1.5;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
