@@ -21,6 +21,27 @@ const actionLabels: Record<string, string> = {
   INSTITUTIONAL_EMAIL_VERIFIED: 'Correo institucional verificado',
   PASSWORD_RESET: 'Contraseña restablecida',
   PASSWORD_CREATED: 'Contraseña creada',
+  PROGRAM_CREATED: 'Programa creado',
+  PROGRAM_UPDATED: 'Programa editado',
+  PROGRAM_ACTIVATED: 'Programa activado',
+  PROGRAM_DEACTIVATED: 'Programa desactivado',
+  PROGRAM_ARCHIVED: 'Programa archivado',
+  ACTIVITY_CREATED: 'Actividad creada',
+  ACTIVITY_UPDATED: 'Actividad editada',
+  ACTIVITY_PUBLISHED: 'Actividad publicada',
+  ACTIVITY_STARTED: 'Actividad iniciada',
+  ACTIVITY_FINISHED: 'Actividad finalizada',
+  ACTIVITY_CANCELLED: 'Actividad cancelada',
+  ACTIVITY_DISCARDED: 'Borrador descartado',
+  ACTIVITY_RESCHEDULED: 'Actividad reprogramada',
+  ACTIVITY_MOVED: 'Actividad movida de programa',
+  PLANNING_OPERATION_REJECTED: 'Operación de planificación rechazada',
+  PERIOD_UPDATED: 'Periodo académico editado',
+  PERIOD_CLOSED: 'Periodo académico cerrado',
+  IMAGE_UPDATED: 'Imagen actualizada',
+  IMAGE_REMOVED: 'Imagen quitada',
+  ENROLLMENT_CREATED: 'Inscripción registrada',
+  ENROLLMENT_CANCELLED: 'Inscripción cancelada',
 }
 
 const resourceLabels: Record<string, string> = {
@@ -30,6 +51,9 @@ const resourceLabels: Record<string, string> = {
   ADMIN_GRANT: 'Promoción a ADMIN',
   PROGRAM: 'Programa',
   ACTIVITY: 'Actividad',
+  AcademicPeriod: 'Periodo académico',
+  Enrollment: 'Inscripción',
+  PROFILE: 'Perfil',
 }
 
 function detailText(details: Record<string, unknown> | null | undefined): string {

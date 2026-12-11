@@ -155,6 +155,22 @@ describe('AuditSection (HU-M1-06)', () => {
     expect(screen.getByText('Campos: phone, career')).toBeInTheDocument()
   })
 
+  it('las acciones de planificación de M2 también se leen en español (PUCB-125)', async () => {
+    const events = [
+      { id: 'e1', actorId: 'ana', action: 'PLANNING_OPERATION_REJECTED', entityType: 'PROGRAM', entityId: 'p1', details: { reason: 'Sin permiso' }, createdAt: '2026-12-02T15:00:00Z' },
+      { id: 'e2', actorId: 'ana', action: 'ACTIVITY_RESCHEDULED', entityType: 'ACTIVITY', entityId: 'a1', details: { reason: 'Lluvia' }, createdAt: '2026-12-02T16:00:00Z' },
+      { id: 'e3', actorId: 'me', action: 'PERIOD_CLOSED', entityType: 'AcademicPeriod', entityId: 'per1', details: null, createdAt: '2026-12-02T17:00:00Z' },
+    ]
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (String(url).includes('/audit-events') ? json(page(events)) : json(page(users)))))
+
+    render(<AuditSection token="t" />)
+    expect(await screen.findByText('Operación de planificación rechazada')).toBeInTheDocument()
+    expect(screen.getByText('Actividad reprogramada')).toBeInTheDocument()
+    expect(screen.getByText('Periodo académico cerrado')).toBeInTheDocument()
+    expect(screen.getByText('Periodo académico')).toBeInTheDocument()
+    expect(screen.getByText('Motivo: Lluvia')).toBeInTheDocument()
+  })
+
   it('sin permiso muestra el error del servidor', async () => {
     const forbidden = { type: 'about:blank', title: 'Permiso denegado.', status: 403 }
     vi.stubGlobal('fetch', vi.fn(async () => json(forbidden, 403)))
