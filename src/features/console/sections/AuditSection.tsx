@@ -13,6 +13,8 @@ const actionLabels: Record<string, string> = {
   ACCESS_EMAIL_REPLACED_BY_ADMIN: 'Correo de acceso cambiado por un administrador',
   ACCOUNT_STATUS_CHANGED: 'Estado de cuenta cambiado',
   ADMIN_GRANT_REQUESTED: 'Promoción a ADMIN solicitada',
+  ADMIN_GRANT_APPROVED: 'Promoción a ADMIN aprobada por un administrador',
+  ADMIN_GRANT_REJECTED: 'Promoción a ADMIN rechazada',
   FOUNDER_ADMIN_PROVISIONED: 'Administrador inicial creado',
   PROFILE_UPDATED: 'Perfil actualizado',
   ACCESS_EMAIL_CHANGED: 'Correo de acceso cambiado',
