@@ -1,6 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+// Las pruebas reproducen la hora de quien usa el sistema (Bolivia, UTC-4), igual en local y en la CI.
+process.env.TZ = 'America/La_Paz'
+
 /**
  * Pruebas de componentes agrupadas por módulo del producto, para ejecutar solo una parte:
  *   npm run test:module -- M1      (equivale a vitest run --project M1)
