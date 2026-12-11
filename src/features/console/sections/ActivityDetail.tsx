@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Capabilities } from '../../../shared/session/capabilities'
-import { Button, ConfirmButton, ImageField } from '../../../shared/ui'
+import { Button, ConfirmButton, ImageField, MapsLink } from '../../../shared/ui'
 import { ActivityForm } from '../../planning/ActivityForm'
 import { planningApi, type Activity, type ActivityStatus, type ConflictWarning, type Period, type PlanningProgram } from '../../planning/api'
 import { activityStatusLabels, formatSchedule, fromLocalInput, modalityLabels, toLocalInput } from '../../planning/format'
@@ -73,6 +73,9 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
             <div><dt>Horario</dt><dd>{formatSchedule(a.startsAt, a.endsAt)}</dd></div>
             <div><dt>Modalidad</dt><dd>{modalityLabels[a.modality]}</dd></div>
             {a.location && <div><dt>Lugar</dt><dd>{a.location}</dd></div>}
+            {a.participation.latitude != null && a.participation.longitude != null && (
+              <div><dt>Ubicación</dt><dd><MapsLink latitude={a.participation.latitude} longitude={a.participation.longitude} /></dd></div>
+            )}
             {a.meetingUrl && <div><dt>Enlace</dt><dd>{a.meetingUrl}</dd></div>}
             <div>
               <dt>Registro previo</dt>

@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, lazy, Suspense, useState } from 'react'
 import { Button } from '../../../shared/ui'
 import { planningApi, type Activity, type ParticipationInput } from '../../planning/api'
 import { fromLocalInput, toLocalInput } from '../../planning/format'
@@ -8,6 +8,8 @@ import styles from '../console.module.css'
 import { Feedback } from './Feedback'
 import { Field } from './Field'
 import { useAction } from './useAction'
+
+const LocationPicker = lazy(() => import('../../../shared/ui/LocationPicker/LocationPicker').then((m) => ({ default: m.LocationPicker })))
 
 interface GroupDraft {
   key: string
@@ -159,6 +161,15 @@ export function ParticipationForm({ token, activity, onSaved }: { token: string;
                 {(id) => <input id={id} inputMode="numeric" className={styles.select} value={draft.checkinToleranceMin} onChange={(e) => setDraft((d) => ({ ...d, checkinToleranceMin: e.target.value }))} />}
               </Field>
             </div>
+            <p className={detail.hint}>Haz clic en el mapa para marcar el lugar o arrastra el punto; también puedes escribir las coordenadas.</p>
+            <Suspense fallback={<p className={detail.hint}>Cargando mapa…</p>}>
+              <LocationPicker
+                latitude={draft.latitude.trim() && draft.longitude.trim() ? Number(draft.latitude) : null}
+                longitude={draft.latitude.trim() && draft.longitude.trim() ? Number(draft.longitude) : null}
+                radiusM={num(draft.geofenceRadiusM)}
+                onChange={(latitude, longitude) => setDraft((d) => ({ ...d, latitude: String(latitude), longitude: String(longitude) }))}
+              />
+            </Suspense>
             <label className={planning.check}>
               <input type="checkbox" checked={draft.allowSelfCheckin} onChange={(e) => setDraft((d) => ({ ...d, allowSelfCheckin: e.target.checked }))} />
               Permitir marcación simple informativa

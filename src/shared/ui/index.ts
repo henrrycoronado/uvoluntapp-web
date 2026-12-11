@@ -29,3 +29,6 @@ export { BrandBanner } from './BrandBanner'
 export { ConfirmButton } from './ConfirmButton'
 export type { ConfirmButtonProps } from './ConfirmButton'
 export { ImageField, ProtectedImage, uploadImage, useProtectedImage, validateImage } from './ImageField/ImageField'
+
+export { MapsLink } from './LocationPicker/MapsLink'
+export { googleMapsUrl } from './LocationPicker/mapsUrl'

@@ -1,4 +1,5 @@
 import { imageSrc } from '../../shared/api/http'
+import { MapsLink } from '../../shared/ui'
 import type { CatalogActivity, Enrollment } from './api'
 import styles from './detail.module.css'
 import { EnrollmentPanel } from './EnrollmentPanel'
@@ -54,7 +55,7 @@ export function ActivityDetailView({ activity: a, periodLabel, token, mine, onLo
             <p className={styles.sectionTitle}>{a.modality === 'VIRTUAL' ? 'Actividad virtual' : (a.location ?? 'Lugar por confirmar')}</p>
             {a.modality === 'HYBRID' && <p className={styles.hint}>También se puede participar en línea; el enlace se comparte con quienes se inscriben.</p>}
             {a.participation.latitude != null && a.participation.longitude != null && (
-              <p className={styles.hint}>Coordenadas del lugar: {a.participation.latitude}, {a.participation.longitude}</p>
+              <p className={styles.hint}>Ubicación: <MapsLink latitude={a.participation.latitude} longitude={a.participation.longitude} /></p>
             )}
           </section>
         </div>
