@@ -72,7 +72,7 @@ export function ConsolePage() {
               <p className={styles.summary}>{current.summary}</p>
             </div>
           )}
-          {current.id === 'resumen' && <OverviewSection token={token} can={can} profile={profile} onOpen={select} />}
+          {current.id === 'resumen' && <OverviewSection token={token} can={can} profile={profile} groups={groupedSections(can)} onOpen={select} />}
           {current.id === 'usuarios' && <UsersSection token={token} access={current.level} />}
           {current.id === 'aprobaciones' && <ApprovalsSection token={token} />}
           {current.id === 'asignaciones' && <RolesSection token={token} access={current.level} can={can} profile={profile} />}

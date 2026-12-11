@@ -34,6 +34,7 @@ export const sections: SectionDefinition[] = [
     summary: 'Lo que requiere tu atención hoy.',
     feature: 'Principal',
     live: true,
+    ownHeading: true,
     access: (can) => (can.canOpenConsole ? 'review' : 'none'),
   },
   {

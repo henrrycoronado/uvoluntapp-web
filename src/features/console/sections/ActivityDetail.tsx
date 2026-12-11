@@ -43,7 +43,7 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
   return (
     <section className={styles.panel} aria-label={`Actividad ${a.title}`}>
       <div className={planning.toolbar}>
-        <h2 className={styles.subheading}>{a.title}</h2>
+        <h1 className={styles.heading}>{a.title}</h1>
         <span className={statusChip[a.status]}>{activityStatusLabels[a.status]}</span>
       </div>
       <p className={styles.muted}>
