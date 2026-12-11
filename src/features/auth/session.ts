@@ -1,4 +1,5 @@
 import { setTokenRefresher } from '../../shared/api/http'
+import { API_BASE_URL } from '../../shared/config/runtime'
 
 const SESSION_KEY = 'uvoluntapp.session'
 const PENDING_KEY = 'uvoluntapp.pendingEmail'
@@ -93,7 +94,7 @@ export function readPendingNames(): PendingNames {
   }
 }
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
+const baseUrl = API_BASE_URL
 let inFlight: Promise<string | null> | null = null
 
 async function renew(rejectedToken: string): Promise<string | null> {

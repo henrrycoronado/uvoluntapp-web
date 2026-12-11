@@ -1,0 +1,124 @@
+# Integración continua (informe 3.3.3, Figura 3.4).
+# Se ejecuta en cada pull request hacia develop y hacia main, y la CD la reutiliza sobre el commit que entrega.
+# Etapas: setup -> lint | build | audit -> test-unit | contract -> ci-gate.
+# Las pruebas de integración se aplican en la API; aquí se ejecutan las de componentes (Vitest).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  setup:
+    name: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Restaurar dependencias
+        run: npm ci --ignore-scripts
+
+  lint:
+    name: lint
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Análisis estático
+        run: npm run lint
+      - name: Comprobación de tipos
+        run: npm run typecheck
+
+  build:
+    name: build
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Compilar
+        run: npm run build
+
+  audit:
+    name: audit
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Dependencias sin vulnerabilidades altas o críticas
+        run: npm audit --audit-level=high
+
+  test-unit:
+    name: test-unit
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Pruebas de componentes por módulo
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-unit-results
+          path: test-results
+
+  contract:
+    name: contract
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Contrato vigente de la API (develop)
+        run: curl -fsSL https://raw.githubusercontent.com/${{ github.repository_owner }}/uvoluntapp-backend/develop/contracts/openapi.yaml -o contracts/openapi.yaml
+      - name: El cliente registrado coincide con el contrato vigente
+        run: |
+          node scripts/gen-api.mjs
+          git diff --stat --exit-code -- contracts/openapi.yaml src/api/generated \
+            || { echo "::error::El contrato o el cliente generado no coinciden con la API. Ejecuta npm run gen:api y confirma los cambios."; exit 1; }
+
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [setup, lint, build, audit, test-unit, contract]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Todos los trabajos terminaron con éxito
+        run: |
+          echo '${{ toJSON(needs) }}' | jq -e 'to_entries | all(.value.result == "success")' > /dev/null \
+            || { echo "::error::Algún trabajo de la CI falló o se canceló."; exit 1; }

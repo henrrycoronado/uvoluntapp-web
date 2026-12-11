@@ -11,7 +11,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:api": "bash scripts/gen-api.sh"
+    "gen:api": "bash scripts/gen-api.sh",
+    "test:module": "vitest run --project",
+    "prepare": "husky",
+    "gen:api:check": "node scripts/gen-api.mjs && git diff --exit-code -- src/api/generated contracts/openapi.yaml"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -26,11 +29,18 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "husky": "^9.1.7",
     "jsdom": "^26.1.0",
+    "lint-staged": "^17.7.0",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
-    "vitest": "^3.2.4",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "oxlint"
+    ]
   }
 }

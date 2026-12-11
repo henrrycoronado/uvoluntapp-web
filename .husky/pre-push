@@ -1,0 +1,3 @@
+# Compilación y pruebas antes de enviar la rama (informe 3.3.3).
+npm run -s build
+npm test
