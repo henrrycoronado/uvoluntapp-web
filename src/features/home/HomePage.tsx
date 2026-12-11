@@ -50,6 +50,10 @@ export function HomePage() {
             setProgramFilter(p.id)
             select('actividades')
           }}
+          onOpenActivity={(id) => {
+            setOpenActivity(id)
+            select('actividades')
+          }}
         />
       )}
       {section === 'actividades' && <ActivitiesSection programId={programFilter} token={token} openId={openActivity} onOpenChange={setOpenActivity} />}

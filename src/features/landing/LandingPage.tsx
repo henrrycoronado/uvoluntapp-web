@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { navigate } from '../../app/navigation'
 import { CatalogActivities, CatalogPrograms } from '../planning/CatalogExplorer'
 import { pastoralIntro } from '../../shared/content/pastoral'
@@ -17,6 +18,8 @@ const audiences = [
 
 /** Presentación pública de Uvoluntapp y la Pastoral Universitaria UCB. */
 export function LandingPage() {
+  const [programFilter, setProgramFilter] = useState<string | undefined>()
+  const [openActivity, setOpenActivity] = useState<string | null>(null)
   return (
     <div className={styles.page}>
       <main className={styles.content}>
@@ -50,12 +53,22 @@ export function LandingPage() {
         <section className={styles.block} aria-labelledby="actividades">
           <h2 id="actividades" className={styles.blockTitle}>Próximas actividades</h2>
           <p className={styles.text}>Mira lo que viene sin iniciar sesión. Para participar, crea tu cuenta.</p>
-          <CatalogActivities onLogin={() => navigate('/acceso')} />
+          <CatalogActivities onLogin={() => navigate('/acceso')} initialProgramId={programFilter} openId={openActivity} onOpenChange={setOpenActivity} />
         </section>
 
         <section className={styles.block} aria-labelledby="programas">
           <h2 id="programas" className={styles.blockTitle}>Programas</h2>
-          <CatalogPrograms />
+          <CatalogPrograms
+            onSeeActivities={(p) => {
+              setProgramFilter(p.id)
+              setOpenActivity(null)
+              document.getElementById('actividades')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+            onOpenActivity={(id) => {
+              setOpenActivity(id)
+              document.getElementById('actividades')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+          />
         </section>
 
         <section className={styles.block} aria-labelledby="para-quien">

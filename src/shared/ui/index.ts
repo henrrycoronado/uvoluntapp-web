@@ -32,3 +32,5 @@ export { ImageField, ProtectedImage, uploadImage, useProtectedImage, validateIma
 
 export { MapsLink } from './LocationPicker/MapsLink'
 export { googleMapsUrl } from './LocationPicker/mapsUrl'
+export { LocationField } from './LocationPicker/LocationDialog'
+export type { LocationFieldProps } from './LocationPicker/LocationDialog'

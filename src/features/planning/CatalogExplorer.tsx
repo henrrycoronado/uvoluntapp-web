@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { imageSrc } from '../../shared/api/http'
 import { Button } from '../../shared/ui'
 import { describe } from '../console/sections/useAction'
@@ -9,6 +9,7 @@ import detail from './detail.module.css'
 import { activityPlace, activityStatusLabels, dayRange, formatSchedule } from './format'
 import consoleStyles from '../console/console.module.css'
 import styles from './planning.module.css'
+import programStyles from './programs.module.css'
 
 type Load<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; message: string }
 
@@ -28,32 +29,117 @@ function useCatalog<T>(loader: () => Promise<T>, deps: unknown[]): Load<T> {
   return state
 }
 
-/** Programas activos del catálogo público, con su ficha (SCRUM-52). */
-export function CatalogPrograms({ onSeeActivities }: { onSeeActivities?: (program: CatalogProgram) => void }) {
+/** Programas activos del catálogo público en tarjetas, con su ficha propia (SCRUM-52, prototipos 02 y 03). */
+export function CatalogPrograms({ header, onSeeActivities, onOpenActivity }: { header?: ReactNode; onSeeActivities?: (program: CatalogProgram) => void; onOpenActivity?: (activityId: string) => void }) {
   const programs = useCatalog(() => planningApi.catalog.programs(), [])
+  const [openId, setOpenId] = useState<string | null>(null)
   if (programs.status === 'loading') return <p className={styles.hint}>Cargando programas…</p>
   if (programs.status === 'error') return <p role="alert" className={styles.warnings}>{programs.message}</p>
   if (programs.data.items.length === 0) return <p className={styles.hint}>Aún no hay programas activos.</p>
 
+  const open = programs.data.items.find((p) => p.id === openId)
+  if (open) {
+    return <ProgramDetail program={open} onBack={() => setOpenId(null)} onSeeActivities={onSeeActivities} onOpenActivity={onOpenActivity} />
+  }
+
+  const total = programs.data.items.length
   return (
-    <ul className={styles.list}>
-      {programs.data.items.map((p) => (
-        <li key={p.id} className={styles.item}>
-          {p.imageUrl && <img src={imageSrc(p.imageUrl)} alt={`Portada de ${p.name}`} loading="lazy" style={{ maxWidth: '100%', borderRadius: '0.5rem' }} />}
-          <h3 className={styles.itemTitle}>{p.name}</h3>
-          {p.description && <p className={styles.meta}>{p.description}</p>}
-          <dl className={styles.facts}>
-            {p.referenceSchedule && <div><dt>Horario de referencia</dt><dd>{p.referenceSchedule}</dd></div>}
-            {p.contact && <div><dt>Contacto</dt><dd>{p.contact}</dd></div>}
-          </dl>
-          {onSeeActivities && (
-            <div>
-              <Button size="sm" variant="secondary" onClick={() => onSeeActivities(p)}>Ver sus actividades</Button>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      {header}
+      <p className={programStyles.count}>{total} {total === 1 ? 'programa activo' : 'programas activos'}</p>
+      <ul className={programStyles.grid}>
+        {programs.data.items.map((p) => (
+          <li key={p.id}>
+            <button type="button" className={programStyles.card} onClick={() => setOpenId(p.id)} aria-label={`Conocer programa ${p.name}`}>
+              <ProgramImage program={p} />
+              <p className={programStyles.eyebrow}>Programa de voluntariado</p>
+              <h3 className={programStyles.cardTitle}>{p.name}</h3>
+              {p.description && <p className={programStyles.cardText}>{p.description}</p>}
+              <span className={programStyles.more}>Conocer programa →</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function ProgramImage({ program, banner = false }: { program: CatalogProgram; banner?: boolean }) {
+  if (program.imageUrl) {
+    return <img className={banner ? programStyles.banner : programStyles.thumb} src={imageSrc(program.imageUrl)} alt={`Portada de ${program.name}`} loading="lazy" />
+  }
+  return (
+    <div className={banner ? programStyles.bannerPlaceholder : programStyles.placeholder} aria-hidden="true">
+      <img src="/brand/logo-small.svg" alt="" />
+    </div>
+  )
+}
+
+interface ProgramDetailProps {
+  program: CatalogProgram
+  onBack: () => void
+  onSeeActivities?: (program: CatalogProgram) => void
+  onOpenActivity?: (activityId: string) => void
+}
+
+/** Ficha pública del programa: presentación, datos de referencia y sus actividades abiertas. */
+function ProgramDetail({ program: p, onBack, onSeeActivities, onOpenActivity }: ProgramDetailProps) {
+  const activities = useCatalog(() => planningApi.catalog.activities({ programId: p.id }), [p.id])
+  const related = activities.status === 'ready' ? activities.data.items.filter((a) => a.status === 'PUBLISHED' || a.status === 'IN_PROGRESS').slice(0, 3) : []
+  const openActivity = onOpenActivity ?? (onSeeActivities ? () => onSeeActivities(p) : undefined)
+
+  return (
+    <article className={programStyles.detail} aria-label={`Programa ${p.name}`}>
+      <button type="button" className={programStyles.back} onClick={onBack}>← Todos los programas</button>
+      <div>
+        <p className={programStyles.eyebrow}>Programa de voluntariado</p>
+        <h2 className={programStyles.title}>{p.name}</h2>
+        {p.description && <p className={programStyles.lead}>{p.description}</p>}
+      </div>
+      <ProgramImage program={p} banner />
+      <div className={programStyles.layout}>
+        <div className={programStyles.detail}>
+          <section className={programStyles.panel} aria-labelledby="program-about">
+            <h3 id="program-about" className={programStyles.panelTitle}>Sobre este programa</h3>
+            <p className={programStyles.cardText}>{p.description || 'Este programa aún no tiene descripción.'}</p>
+            {(p.referenceSchedule || p.contact) && (
+              <dl className={programStyles.facts}>
+                {p.referenceSchedule && <div><dt>Horario de referencia</dt><dd>{p.referenceSchedule}</dd></div>}
+                {p.contact && <div><dt>Contacto</dt><dd>{p.contact}</dd></div>}
+              </dl>
+            )}
+            <p className={programStyles.cardText}>Los programas no dependen de un único período académico.</p>
+          </section>
+          <section className={programStyles.panel} aria-labelledby="program-related">
+            <h3 id="program-related" className={programStyles.panelTitle}>Actividades abiertas</h3>
+            {activities.status === 'loading' && <p className={programStyles.cardText}>Cargando actividades…</p>}
+            {activities.status === 'error' && <p role="alert" className={styles.warnings}>{activities.message}</p>}
+            {activities.status === 'ready' && related.length === 0 && <p className={programStyles.cardText}>Este programa no tiene actividades abiertas por ahora.</p>}
+            {related.length > 0 && (
+              <ul className={programStyles.related}>
+                {related.map((a) => (
+                  <li key={a.id}>
+                    <button type="button" className={programStyles.relatedItem} onClick={() => openActivity?.(a.id)} disabled={!openActivity}>
+                      <span className={programStyles.eyebrow}>{activityStatusLabels[a.status]}</span>
+                      <span className={programStyles.relatedTitle}>{a.title}</span>
+                      <span className={programStyles.cardText}>{formatSchedule(a.startsAt, a.endsAt)} · {activityPlace(a)}</span>
+                      {openActivity && <span className={programStyles.more}>Ver detalle de actividad →</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        {onSeeActivities && (
+          <aside className={programStyles.panel} aria-labelledby="program-activities">
+            <h3 id="program-activities" className={programStyles.panelTitle}>Actividades del programa</h3>
+            <p className={programStyles.cardText}>Explora todas las actividades publicadas que pertenecen a este programa.</p>
+            <Button variant="primary" onClick={() => onSeeActivities(p)}>Ver actividades</Button>
+          </aside>
+        )}
+      </div>
+    </article>
   )
 }
 

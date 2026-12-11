@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import styles from './AppShell.module.css'
+import { navIcon } from './navIcons'
 
 export interface ShellNavItem {
   id: string
@@ -36,20 +37,21 @@ export function AppShell({ area, groups, active, onSelect, switchAction, breadcr
       aria-current={nav.id === active ? 'page' : undefined}
       onClick={() => onSelect(nav.id)}
     >
+      <span aria-hidden="true" className={styles.icon} style={navIcon(nav.id) ? { maskImage: `url(${navIcon(nav.id)})`, WebkitMaskImage: `url(${navIcon(nav.id)})` } : undefined} />
       {nav.label}
     </button>
   )
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
+      <aside className={area === 'Consola' ? styles.sidebarCompact : styles.sidebar}>
         <div className={styles.brand}>
-          <img src="/brand/logo-small.svg" alt="" width={22} height={26} />
-          <span>
-            U-Volunt<span className={styles.accent}>App</span>
+          <img src="/brand/logo-small.svg" alt="" width={30} height={36} />
+          <span className={styles.brandText}>
+            <span className={styles.brandName}>U-VOLUNTAPP</span>
+            <span className={styles.area}>{area} · UCB</span>
           </span>
         </div>
-        <p className={styles.area}>{area} · UCB</p>
         <nav className={styles.nav} aria-label={`Secciones de ${area.toLowerCase()}`}>
           {groups.map((group, index) => (
             <div key={group.label ?? index} className={styles.group}>
@@ -59,7 +61,7 @@ export function AppShell({ area, groups, active, onSelect, switchAction, breadcr
           ))}
         </nav>
         <div className={styles.footer}>
-          {item({ id: 'perfil', label: 'Perfil' })}
+          {item({ id: 'perfil', label: 'Mi perfil' })}
           {switchAction && (
             <button type="button" className={styles.switch} onClick={switchAction.onClick}>
               {switchAction.label}
