@@ -12,7 +12,7 @@ cp .env.example .env   # VITE_API_BASE_URL y VITE_GOOGLE_CLIENT_ID
 npm run dev
 ```
 
-Para levantar la web en contenedor junto con la API, usa desde `uvoluntapp-backend` `docker compose --profile web up -d --build` y bájala con `docker compose --profile web down`.
+Para levantar todo en contenedores (base de datos, API y esta web en http://localhost:8080), usa desde `uvoluntapp-backend` `docker compose up -d --build` y bájalo con `docker compose down`. Con la API en contenedor también puedes correr la web con `npm run dev` (http://localhost:5173).
 
 ## Contrato de la API
 
