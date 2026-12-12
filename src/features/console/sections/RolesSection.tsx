@@ -7,6 +7,7 @@ import type { Access } from '../access'
 import { planningApi } from '../../planning/api'
 import { consoleApi, type NewRoleAssignment, type Program, type RoleAssignment, type UserSummary } from '../api'
 import styles from '../console.module.css'
+import page from '../programs.module.css'
 import { Field } from './Field'
 import { Feedback } from './Feedback'
 import { useAction } from './useAction'
@@ -57,14 +58,18 @@ function OwnRoles({ profile }: { profile: ProfileView }) {
 
 function ManageRoles({ token, can }: { token: string; can: Capabilities }) {
   const [data, reload] = useLoad(() =>
-    Promise.all([consoleApi.roles.list(token), consoleApi.users.list(token), consoleApi.programs.list(token)]),
+    Promise.all([consoleApi.roles.list(token), consoleApi.users.list(token), consoleApi.programs.list(token), planningApi.activities.list(token, {})]),
   )
   const { message, run } = useAction()
+  const [roleFilter, setRoleFilter] = useState('')
+  const [stateFilter, setStateFilter] = useState('active')
 
   if (data.status === 'loading') return <div className={styles.panel}><p className={styles.muted}>Cargando roles…</p></div>
   if (data.status === 'error') return <div className={styles.panel}><p role="alert" className={styles.alert}>{data.message}</p></div>
 
-  const [roles, users, programs] = data.data
+  const [roles, users, programs, activities] = data.data
+  const activityName = (id?: string | null) => activities.items.find((a) => a.id === id)?.title ?? 'Actividad'
+  const shown = roles.items.filter((r) => (!roleFilter || r.role === roleFilter) && (stateFilter === 'all' || (stateFilter === 'active' ? !r.revokedAt : !!r.revokedAt)))
   const userName = (id: string) => {
     const user = users.items.find((u) => u.id === id)
     return user ? `${user.firstName} ${user.lastName}` : 'Persona'
@@ -74,50 +79,90 @@ function ManageRoles({ token, can }: { token: string; can: Capabilities }) {
     !r.revokedAt && (can.isAdmin || (r.role === 'OPERATIONAL_LEADER' && !!r.scopeId && (r.scope === 'ACTIVITY' ? can.isProgramLeader : can.ledProgramIds.includes(r.scopeId))))
 
   return (
-    <div className={styles.panel}>
-      <AssignForm
-        token={token}
-        can={can}
-        users={users.items.filter((u) => u.accountStatus === 'ACTIVE')}
-        programs={can.isAdmin ? programs.items : programs.items.filter((p) => can.ledProgramIds.includes(p.id))}
-        onAssign={(body) => run(() => consoleApi.roles.create(token, body), 'Rol asignado.', reload)}
-      />
+    <>
+      <section className={styles.panel} aria-labelledby="scopes">
+        <h2 id="scopes" className={page.sectionTitle}>Responsabilidades por ámbito</h2>
+        <p className={styles.muted}>Los permisos se conceden por recurso y se evalúan en cada acción. Voluntario es la capacidad automática de toda cuenta activa.</p>
+        <div className={page.stats}>
+          <div className={page.statInset}><span className={page.statLabel}>ADMIN · Global</span><span className={page.pname}>Gestión institucional completa</span><span className={page.statNote}>Nueva cuenta ADMIN: doble autorización.</span></div>
+          <div className={page.statInset}><span className={page.statLabel}>Líder de programa · Programa</span><span className={page.pname}>Gestiona programas asignados</span><span className={page.statNote}>Solo delega liderazgo operativo de su ámbito.</span></div>
+          <div className={page.statInset}><span className={page.statLabel}>Líder operativo · Actividad</span><span className={page.pname}>Opera una actividad autorizada</span><span className={page.statNote}>No gestiona programas ni usuarios.</span></div>
+        </div>
+      </section>
+
+      <section className={styles.panel} aria-labelledby="assign">
+        <h2 id="assign" className={page.sectionTitle}>Asignar responsabilidad</h2>
+        <AssignForm
+          token={token}
+          can={can}
+          users={users.items.filter((u) => u.accountStatus === 'ACTIVE')}
+          programs={can.isAdmin ? programs.items : programs.items.filter((p) => can.ledProgramIds.includes(p.id))}
+          onAssign={(body) => run(() => consoleApi.roles.create(token, body), 'Rol asignado.', reload)}
+        />
+      </section>
       <Feedback message={message} />
-      {roles.items.length === 0 ? (
-        <p className={styles.muted}>Todavía no hay asignaciones.</p>
-      ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Persona</th>
-              <th>Rol</th>
-              <th>Ámbito</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roles.items.map((r) => (
-              <tr key={r.id}>
-                <td>{userName(r.userId)}</td>
-                <td>{roleLabels[r.role] ?? r.role}</td>
-                <td>{r.scope === 'GLOBAL' ? (r.role === 'ADMIN' ? 'Global' : 'Sin programa asignado') : r.scope === 'ACTIVITY' ? 'Una actividad' : programName(r.scopeId)}</td>
-                <td>{assignmentState(r)}</td>
-                <td>
-                  {canRevoke(r) && (
-                    <ConfirmButton
-                      label="Revocar"
-                      confirmLabel="Confirmar revocación"
-                      onConfirm={() => run(() => consoleApi.roles.revoke(token, r.id), 'Rol revocado.', reload)}
-                    />
-                  )}
-                </td>
+
+      <div className={page.filters} role="search" aria-label="Filtrar asignaciones">
+        <label className={page.filterField}>
+          Rol
+          <select className={styles.select} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+            <option value="">Todos</option>
+            {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className={page.filterField}>
+          Estado
+          <select className={styles.select} value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
+            <option value="active">Vigentes</option>
+            <option value="revoked">Revocadas</option>
+            <option value="all">Todas</option>
+          </select>
+        </label>
+      </div>
+
+      <section className={styles.panel} aria-labelledby="role-records">
+        <h2 id="role-records" className={page.sectionTitle}>Registros de asignaciones</h2>
+        {shown.length === 0 ? (
+          <p className={styles.muted}>{roles.items.length === 0 ? 'Todavía no hay asignaciones.' : 'Ninguna asignación coincide con los filtros.'}</p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Responsabilidad</th>
+                <th>Recurso</th>
+                <th>Estado</th>
+                <th>Acción</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+            </thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id}>
+                  <td><strong>{userName(r.userId)}</strong></td>
+                  <td>{roleLabels[r.role] ?? r.role}</td>
+                  <td>{r.scope === 'GLOBAL' ? (r.role === 'ADMIN' ? 'Global' : 'Sin programa asignado') : r.scope === 'ACTIVITY' ? activityName(r.scopeId) : programName(r.scopeId)}</td>
+                  <td>{assignmentState(r)}</td>
+                  <td>
+                    {canRevoke(r) && (
+                      <ConfirmButton
+                        label="Revocar"
+                        confirmLabel="Confirmar revocación"
+                        onConfirm={() => run(() => consoleApi.roles.revoke(token, r.id), 'Rol revocado.', reload)}
+                      />
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className={page.rules} aria-label="Reglas de gestión">
+        <h2 className={styles.subheading}>Reglas de gestión</h2>
+        <p className={styles.muted}>ADMIN requiere doble aprobación de dos administradores distintos entre sí y del beneficiario. El líder de programa solo delega líderes operativos en su ámbito. La revocación es inmediata y auditada.</p>
+      </section>
+    </>
   )
 }
 

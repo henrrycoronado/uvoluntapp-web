@@ -34,11 +34,13 @@ export const sections: SectionDefinition[] = [
     summary: 'Lo que requiere tu atención hoy.',
     feature: 'Principal',
     live: true,
+    ownHeading: true,
     access: (can) => (can.canOpenConsole ? 'review' : 'none'),
   },
   {
     id: 'usuarios',
     title: 'Usuarios',
+    ownHeading: true,
     summary: 'Cuentas registradas, su estado y bajas.',
     feature: 'Administración',
     live: true,
@@ -55,7 +57,7 @@ export const sections: SectionDefinition[] = [
   {
     id: 'asignaciones',
     title: 'Roles y permisos',
-    summary: 'Quién lidera cada programa y quién apoya como operativo.',
+    summary: 'Asignar o revocar responsabilidades por programa y actividad, con historial y vigencia; no son permisos globales heredados.',
     feature: 'Administración',
     live: true,
     access: (can) => (can.isAdmin || can.isProgramLeader ? 'edit' : can.isOperationalLeader ? 'review' : 'none'),
@@ -105,6 +107,7 @@ export const sections: SectionDefinition[] = [
   {
     id: 'periodos',
     title: 'Períodos',
+    ownHeading: true,
     summary: 'Periodo académico activo, cierre y apertura del siguiente.',
     feature: 'Planificación',
     live: true,

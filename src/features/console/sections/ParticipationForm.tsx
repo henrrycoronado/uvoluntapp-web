@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Button } from '../../../shared/ui'
+import { Button, LocationField } from '../../../shared/ui'
 import { planningApi, type Activity, type ParticipationInput } from '../../planning/api'
 import { fromLocalInput, toLocalInput } from '../../planning/format'
 import detail from '../../planning/detail.module.css'
@@ -159,6 +159,12 @@ export function ParticipationForm({ token, activity, onSaved }: { token: string;
                 {(id) => <input id={id} inputMode="numeric" className={styles.select} value={draft.checkinToleranceMin} onChange={(e) => setDraft((d) => ({ ...d, checkinToleranceMin: e.target.value }))} />}
               </Field>
             </div>
+            <LocationField
+              latitude={draft.latitude.trim() && draft.longitude.trim() ? Number(draft.latitude) : null}
+              longitude={draft.latitude.trim() && draft.longitude.trim() ? Number(draft.longitude) : null}
+              radiusM={num(draft.geofenceRadiusM)}
+              onChange={(latitude, longitude) => setDraft((d) => ({ ...d, latitude: String(latitude), longitude: String(longitude) }))}
+            />
             <label className={planning.check}>
               <input type="checkbox" checked={draft.allowSelfCheckin} onChange={(e) => setDraft((d) => ({ ...d, allowSelfCheckin: e.target.checked }))} />
               Permitir marcación simple informativa

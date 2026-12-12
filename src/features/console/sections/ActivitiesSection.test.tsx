@@ -36,8 +36,8 @@ describe('ActivitiesSection', () => {
   it('el líder que gestiona ve crear, editar y publicar, pero no mover', async () => {
     stub([activity({ canManage: true })], [program(true)])
     render(<ActivitiesSection token="t" can={{ ...base, isProgramLeader: true, ledProgramIds: ['p1'] }} access="edit" />)
+    expect(await screen.findByRole('button', { name: 'Crear actividad' })).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('button', { name: /Visita/ }))
-    expect(screen.getByRole('button', { name: 'Nueva actividad' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Publicar' })).toBeInTheDocument()
   })

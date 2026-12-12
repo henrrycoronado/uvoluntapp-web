@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LandingPage } from '../landing/LandingPage'
+import { PublicActivitiesPage } from '../landing/PublicPages'
 import { ActivityCalendar } from './ActivityCalendar'
 import { ActivityDetailView } from './ActivityDetailView'
 import type { CatalogActivity } from './api'
@@ -121,17 +122,19 @@ describe('LandingPage · catálogo público sin sesión (HU-M2-08)', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     render(<LandingPage />)
-    expect(await screen.findByText('Colecta')).toBeInTheDocument()
     expect((await screen.findAllByText('Comunitario')).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: 'Tu tiempo puede transformar vidas.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Encuentra tu próxima actividad' })).toBeInTheDocument()
+    cleanup()
+
+    // El listado público (Figma · NUEVO PÚBLICO 04) muestra las actividades publicadas sin sesión.
+    render(<PublicActivitiesPage />)
+    expect(await screen.findByText('Colecta')).toBeInTheDocument()
     for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
       expect(new Headers(init?.headers).has('Authorization')).toBe(false)
     }
 
-    // La presentación de la Pastoral sigue la página oficial de la UCB Santa Cruz, sin textos pendientes.
-    expect(screen.getByText('Quiénes somos')).toBeInTheDocument()
-    expect(screen.queryByText(/Texto pendiente/)).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Crear mi cuenta' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Registrarse' }))
     expect(window.location.pathname).toBe('/registro')
   })
 })

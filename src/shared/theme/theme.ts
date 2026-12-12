@@ -5,9 +5,10 @@ const KEY = 'uvoluntapp.theme'
 
 function readTheme(): Theme {
   try {
-    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'
+    // Empieza en claro, como el Figma; el oscuro queda como opción de cada persona.
+    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 

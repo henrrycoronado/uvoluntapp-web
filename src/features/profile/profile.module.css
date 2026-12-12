@@ -1,6 +1,6 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(15rem, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -16,7 +16,38 @@
 .title {
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: 650;
+  font-weight: var(--font-bold);
+}
+
+/* Foto e información personal lado a lado (Figma · Mi perfil). */
+.top {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.3fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.save {
+  justify-self: start;
+  min-width: 10rem;
+}
+
+@media (max-width: 900px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
 }
 
 .facts {

@@ -6,6 +6,7 @@ import { planningApi, type CatalogActivity, type Enrollment } from '../../planni
 import detail from '../../planning/detail.module.css'
 import { describeEnrollmentError } from '../../planning/enrollment'
 import { activityStatusLabels, formatSchedule } from '../../planning/format'
+import { fallbackCover } from '../../planning/covers'
 import styles from '../home.module.css'
 
 interface Row {
@@ -85,11 +86,7 @@ export function RecordsSection({ token, onOpenActivity }: { token: string; onOpe
         <ul className={detail.cards} aria-label={tab === 'current' ? 'Inscripciones vigentes' : 'Historial de inscripciones'}>
           {shown.map((r) => (
             <li key={r.enrollment.id} className={detail.row}>
-              {r.activity?.imageUrl ? (
-                <img className={detail.thumb} src={imageSrc(r.activity.imageUrl)} alt="" loading="lazy" />
-              ) : (
-                <span className={detail.thumbEmpty} aria-hidden="true" />
-              )}
+              <img className={detail.thumb} src={r.activity?.imageUrl ? imageSrc(r.activity.imageUrl) : fallbackCover(r.enrollment.activityId)} alt="" loading="lazy" />
               <div className={detail.rowMeta}>
                 <h2 className={detail.rowTitle}>{r.activity?.title ?? 'Actividad'}</h2>
                 <span>

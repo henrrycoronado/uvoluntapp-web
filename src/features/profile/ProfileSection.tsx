@@ -31,6 +31,7 @@ export function ProfileSection({ token, profile, onSaved }: ProfileSectionProps)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const activeRoles = activeRolesByRank(profile.roles)
+  const initials = `${profile.firstName.trim().charAt(0)}${profile.lastName.trim().charAt(0)}`.toUpperCase() || 'U'
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,11 +59,13 @@ export function ProfileSection({ token, profile, onSaved }: ProfileSectionProps)
   return (
     <div className={styles.layout}>
       <div className={styles.stack}>
-        <section className={styles.card} aria-label="Foto de perfil">
-          <ImageField token={token} path="/me/profile-image" label="Foto de perfil" hasImage={!!profile.imageUrl} canEdit onChanged={onSaved} />
+        <div className={styles.top}>
+        <section className={styles.card} aria-labelledby="profile-photo">
+          <h2 id="profile-photo" className={styles.title}>Fotografía de perfil</h2>
+          <ImageField token={token} path="/me/profile-image" label="Foto de perfil" hasImage={!!profile.imageUrl} canEdit onChanged={onSaved} avatarInitials={initials} />
         </section>
         <section className={styles.card} aria-labelledby="profile-data">
-          <h2 id="profile-data" className={styles.title}>Mis datos</h2>
+          <h2 id="profile-data" className={styles.title}>Información personal</h2>
           <dl className={styles.facts}>
             <div><dt>Cuenta</dt><dd>{statusLabels[profile.accountStatus] ?? profile.accountStatus}</dd></div>
             <div>
@@ -80,12 +83,16 @@ export function ProfileSection({ token, profile, onSaved }: ProfileSectionProps)
             </p>
           )}
           <form className={styles.form} onSubmit={save} aria-label="Editar mis datos">
-            <TextField label="Nombres" maxLength={LIMITS.personName} autoComplete="given-name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />
-            <TextField label="Apellidos" maxLength={LIMITS.personName} autoComplete="family-name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} required />
+            <div className={styles.pair}>
+              <TextField label="Nombres" maxLength={LIMITS.personName} autoComplete="given-name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />
+              <TextField label="Apellidos" maxLength={LIMITS.personName} autoComplete="family-name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} required />
+            </div>
             <TextField label="Teléfono" maxLength={LIMITS.phone} type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <Button type="submit" variant="primary" disabled={saving}>{saving ? 'Guardando…' : 'Guardar cambios'}</Button>
+            <p className={styles.hint}>El teléfono debe cumplir el formato y mantenerse único; los permisos dependen del ámbito autorizado.</p>
+            <Button type="submit" variant="primary" className={styles.save} disabled={saving}>{saving ? 'Guardando…' : 'Guardar cambios'}</Button>
           </form>
         </section>
+        </div>
         <EmailSettings token={token} profile={profile} onSaved={onSaved} />
       </div>
 

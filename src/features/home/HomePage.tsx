@@ -50,6 +50,10 @@ export function HomePage() {
             setProgramFilter(p.id)
             select('actividades')
           }}
+          onOpenActivity={(id) => {
+            setOpenActivity(id)
+            select('actividades')
+          }}
         />
       )}
       {section === 'actividades' && <ActivitiesSection programId={programFilter} token={token} openId={openActivity} onOpenChange={setOpenActivity} />}
@@ -64,7 +68,10 @@ export function HomePage() {
       )}
       {section === 'perfil' && (
         <>
-          <h1 className={styles.heading}>Perfil</h1>
+          <div>
+            <h1 className={styles.heading}>Mi perfil</h1>
+            <p className={styles.summary}>Administra tu identidad y datos de contacto. Solo puedes modificar tu propia información.</p>
+          </div>
           <ProfileSection token={token} profile={user.profile} onSaved={reloadUser} />
         </>
       )}

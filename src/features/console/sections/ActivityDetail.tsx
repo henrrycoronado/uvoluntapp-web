@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Capabilities } from '../../../shared/session/capabilities'
-import { Button, ConfirmButton, ImageField } from '../../../shared/ui'
+import { Button, ConfirmButton, ImageField, LocationPreview, MapsLink } from '../../../shared/ui'
 import { ActivityForm } from '../../planning/ActivityForm'
 import { planningApi, type Activity, type ActivityStatus, type ConflictWarning, type Period, type PlanningProgram } from '../../planning/api'
 import { activityStatusLabels, formatSchedule, fromLocalInput, modalityLabels, toLocalInput } from '../../planning/format'
@@ -43,7 +43,7 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
   return (
     <section className={styles.panel} aria-label={`Actividad ${a.title}`}>
       <div className={planning.toolbar}>
-        <h2 className={styles.subheading}>{a.title}</h2>
+        <h1 className={styles.heading}>{a.title}</h1>
         <span className={statusChip[a.status]}>{activityStatusLabels[a.status]}</span>
       </div>
       <p className={styles.muted}>
@@ -73,6 +73,9 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
             <div><dt>Horario</dt><dd>{formatSchedule(a.startsAt, a.endsAt)}</dd></div>
             <div><dt>Modalidad</dt><dd>{modalityLabels[a.modality]}</dd></div>
             {a.location && <div><dt>Lugar</dt><dd>{a.location}</dd></div>}
+            {a.participation.latitude != null && a.participation.longitude != null && (
+              <div><dt>Ubicación</dt><dd><MapsLink latitude={a.participation.latitude} longitude={a.participation.longitude} /></dd></div>
+            )}
             {a.meetingUrl && <div><dt>Enlace</dt><dd>{a.meetingUrl}</dd></div>}
             <div>
               <dt>Registro previo</dt>
@@ -132,6 +135,9 @@ export function ActivityDetail({ token, activity: a, can, programs, periods, onC
         <p className={styles.muted}>Para publicar, el programa debe estar activo y la actividad tener lugar o enlace según su modalidad.</p>
       )}
 
+      {!editing && a.participation.latitude != null && a.participation.longitude != null && (
+        <LocationPreview latitude={a.participation.latitude} longitude={a.participation.longitude} radiusM={a.participation.geofenceRadiusM} />
+      )}
       {!editing && <ImageField token={token} path={`/activities/${a.id}/image`} label="Imagen de la actividad" hasImage={!!a.imageUrl} canEdit={manage && a.status !== 'FINISHED' && a.status !== 'CANCELLED'} onChanged={onChanged} />}
       {manage && a.status === 'DRAFT' && !editing && <ParticipationForm key={`part-${a.id}-${a.participation.groups.length}`} token={token} activity={a} onSaved={onChanged} />}
       {manage && a.requiresRegistration && a.status !== 'DRAFT' && <EnrollmentList token={token} activity={a} />}

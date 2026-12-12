@@ -86,6 +86,11 @@
   display: block;
 }
 
+/* Sin portada cargada: foto ilustrativa del Figma. */
+.pimgEmpty {
+  background: var(--color-bg-surface) url('/brand/programa-1.jpg') center / cover no-repeat;
+}
+
 .pmeta {
   display: flex;
   justify-content: space-between;
@@ -168,4 +173,10 @@
   .fieldGrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Tarjeta dentro de un panel: fondo del lienzo para que se distinga (Figma · Responsabilidades por ámbito). */
+.statInset {
+  composes: stat;
+  background: var(--color-bg);
 }

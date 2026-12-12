@@ -13,6 +13,7 @@ describe('UsersSection', () => {
 
     render(<UsersSection token="t" access="edit" />)
     expect(await screen.findByText('Sin verificar')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Gestionar ana@gmail.com' }))
     expect(screen.queryByRole('button', { name: 'Verificar' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Cambiar correo' })).toBeInTheDocument()
   })
@@ -27,6 +28,7 @@ describe('UsersSection', () => {
 
     render(<UsersSection token="t" access="edit" />)
     await screen.findByText('ana@gmail.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Gestionar luis@gmail.com' }))
     fireEvent.click(screen.getByRole('button', { name: 'Reactivar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar reactivación' }))
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/users/u2/reactivate'))).toBe(true))
@@ -38,6 +40,7 @@ describe('UsersSection', () => {
 
     render(<UsersSection token="t" access="review" />)
     expect(await screen.findByText('Verificada')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Consultar ana@ucb.edu.bo' }))
     expect(screen.queryByRole('button', { name: 'Cambiar correo' })).toBeNull()
   })
 })

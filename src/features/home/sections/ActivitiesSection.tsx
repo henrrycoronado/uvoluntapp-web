@@ -8,7 +8,7 @@ export function ActivitiesSection({ programId, token, openId, onOpenChange }: { 
       {!openId && (
         <div>
           <h1 className={styles.heading}>Actividades disponibles</h1>
-          <p className={styles.summary}>Próximas actividades y las que están en curso, por programa o grupo.</p>
+          <p className={styles.summary}>Explora las actividades publicadas. Inscríbete cuando la modalidad de participación lo permita.</p>
         </div>
       )}
       <CatalogActivities initialProgramId={programId} token={token} openId={openId} onOpenChange={onOpenChange} />

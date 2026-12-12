@@ -319,3 +319,70 @@
     display: none;
   }
 }
+
+/* Listado de actividades (Figma · VOLUNTARIO 04 y NUEVO PÚBLICO 04) */
+.filterCard {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  border-radius: 14px;
+  background: var(--color-bg-raised);
+}
+
+.filterTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+}
+
+.countLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.countLine strong {
+  color: var(--color-text);
+}
+
+.pill {
+  justify-self: end;
+  min-width: 7rem;
+  padding: 4px var(--space-4);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pillOk {
+  composes: pill;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.pillLive {
+  composes: pill;
+  background: var(--color-nav-active);
+  color: var(--color-eyebrow);
+}
+
+.pillMuted {
+  composes: pill;
+  background: var(--color-bg-surface);
+  color: var(--color-text-muted);
+}
+
+.pillDanger {
+  composes: pill;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.fullButton {
+  width: 100%;
+}

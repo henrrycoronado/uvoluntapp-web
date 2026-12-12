@@ -58,7 +58,10 @@ export function ConsolePage() {
     >
       {selected === 'perfil' || !current ? (
         <>
-          <h1 className={styles.heading}>Perfil</h1>
+          <div>
+            <h1 className={styles.heading}>Mi perfil</h1>
+            <p className={styles.summary}>Administra tu identidad y datos de contacto. Solo puedes modificar tu propia información.</p>
+          </div>
           <ProfileSection token={token} profile={profile} onSaved={reloadUser} />
         </>
       ) : (
@@ -69,7 +72,7 @@ export function ConsolePage() {
               <p className={styles.summary}>{current.summary}</p>
             </div>
           )}
-          {current.id === 'resumen' && <OverviewSection token={token} can={can} profile={profile} onOpen={select} />}
+          {current.id === 'resumen' && <OverviewSection token={token} can={can} profile={profile} groups={groupedSections(can)} onOpen={select} />}
           {current.id === 'usuarios' && <UsersSection token={token} access={current.level} />}
           {current.id === 'aprobaciones' && <ApprovalsSection token={token} />}
           {current.id === 'asignaciones' && <RolesSection token={token} access={current.level} can={can} profile={profile} />}

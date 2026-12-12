@@ -1,4 +1,6 @@
 import { imageSrc } from '../../shared/api/http'
+import { LocationPreview, MapsLink } from '../../shared/ui'
+import { fallbackCover } from './covers'
 import type { CatalogActivity, Enrollment } from './api'
 import styles from './detail.module.css'
 import { EnrollmentPanel } from './EnrollmentPanel'
@@ -32,7 +34,7 @@ export function ActivityDetailView({ activity: a, periodLabel, token, mine, onLo
           {a.programName ?? (a.groupLabel ? `Actividad libre · ${a.groupLabel}` : 'Actividad libre')} · {modalityLabels[a.modality]}
         </p>
       </div>
-      {a.imageUrl && <img className={styles.banner} src={imageSrc(a.imageUrl, false)} alt={`Imagen de ${a.title}`} />}
+      <img className={styles.banner} src={a.imageUrl ? imageSrc(a.imageUrl, false) : fallbackCover(a.id)} alt={a.imageUrl ? `Imagen de ${a.title}` : ''} />
 
       <div className={styles.layout}>
         <div className={styles.stack}>
@@ -54,7 +56,10 @@ export function ActivityDetailView({ activity: a, periodLabel, token, mine, onLo
             <p className={styles.sectionTitle}>{a.modality === 'VIRTUAL' ? 'Actividad virtual' : (a.location ?? 'Lugar por confirmar')}</p>
             {a.modality === 'HYBRID' && <p className={styles.hint}>También se puede participar en línea; el enlace se comparte con quienes se inscriben.</p>}
             {a.participation.latitude != null && a.participation.longitude != null && (
-              <p className={styles.hint}>Coordenadas del lugar: {a.participation.latitude}, {a.participation.longitude}</p>
+              <>
+                <p className={styles.hint}>Coordenadas del lugar: <MapsLink latitude={a.participation.latitude} longitude={a.participation.longitude} /></p>
+                <LocationPreview latitude={a.participation.latitude} longitude={a.participation.longitude} radiusM={a.participation.geofenceRadiusM} />
+              </>
             )}
           </section>
         </div>

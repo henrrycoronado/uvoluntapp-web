@@ -31,8 +31,10 @@
 
 .heading {
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: var(--font-bold);
+  line-height: 1.35;
 }
 
 .summary {

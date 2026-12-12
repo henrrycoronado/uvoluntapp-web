@@ -35,8 +35,15 @@
 
   --color-focus-ring: rgba(255, 193, 0, 0.5);
 
+  /* Bordes, ítem activo de la barra lateral y antetítulos (Figma · Fundamentos visuales). */
+  --color-border: #3a3a3a;
+  --color-nav-active: rgba(255, 193, 0, 0.16);
+  --color-eyebrow: #e5c85a;
+
   /* ── Typography ── */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Títulos: Space Grotesk, como en el Figma. */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --text-xs: 0.75rem;
@@ -105,6 +112,12 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
 /* Visible focus ring for keyboard navigation (accessibility) */
 :focus-visible {
   outline: 2px solid var(--color-focus-ring);
@@ -113,16 +126,22 @@ html {
 
 /* ── Tema claro: mismas reglas, otra superficie. El acento de marca se conserva. ── */
 :root[data-theme='light'] {
-  --color-bg: #f6f4ef;
+  /* Valores del Figma (uva-background-canvas, uva-background-surface, uva-text-*, uva-action-primary). */
+  --color-bg: #f9f9f9;
   --color-bg-raised: #ffffff;
-  --color-bg-surface: #ebe7de;
-  --color-text: #1e1e1e;
-  --color-text-muted: #5c5a55;
-  --color-text-on-accent: #1e1e1e;
+  --color-bg-surface: #efeff1;
+  --color-border: #d4d4d8;
+  --color-accent: #ffd700;
+  --color-text: #18181b;
+  --color-text-muted: #71717a;
+  --color-text-on-accent: #18181b;
+  --color-nav-active: #fff3ba;
+  --color-eyebrow: #8a761c;
+  --color-focus-ring: rgba(138, 118, 28, 0.45);
   --color-error-bg: rgba(185, 28, 28, 0.08);
   --color-error: #b91c1c;
-  --color-success-text: #15803d;
-  --color-success-bg: #dcf3e4;
+  --color-success-text: #176d43;
+  --color-success-bg: #ddece2;
   --color-warning-text: #8a5300;
   --color-warning-bg: #fdf0cc;
 }

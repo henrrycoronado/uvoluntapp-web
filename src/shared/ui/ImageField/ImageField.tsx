@@ -53,10 +53,12 @@ interface ImageFieldProps {
   hasImage: boolean
   canEdit: boolean
   onChanged: () => void
+  /** Foto de perfil: círculo con iniciales cuando no hay imagen (Figma · Mi perfil). */
+  avatarInitials?: string
 }
 
 /** Vista previa, carga, sustitución y retiro de una imagen del recurso (R2 vía la API). */
-export function ImageField({ token, path, label, hasImage, canEdit, onChanged }: ImageFieldProps) {
+export function ImageField({ token, path, label, hasImage, canEdit, onChanged, avatarInitials }: ImageFieldProps) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [version, setVersion] = useState(0)
@@ -92,16 +94,24 @@ export function ImageField({ token, path, label, hasImage, canEdit, onChanged }:
     }
   }
 
+  const avatar = avatarInitials !== undefined
   return (
     <div className={styles.field} role="group" aria-label={label}>
-      {preview ? <img className={styles.preview} src={preview} alt={label} /> : <p className={styles.empty}>{hasImage ? 'Cargando imagen…' : 'Sin imagen.'}</p>}
+      {avatar ? (
+        preview ? <img className={styles.avatar} src={preview} alt={label} /> : <span className={styles.avatarEmpty} aria-hidden="true">{avatarInitials}</span>
+      ) : preview ? (
+        <img className={styles.preview} src={preview} alt={label} />
+      ) : (
+        <p className={styles.empty}>{hasImage ? 'Cargando imagen…' : 'Sin imagen.'}</p>
+      )}
+      {avatar && <p className={styles.empty}>Opcional · imagen visible solo donde esté autorizada.</p>}
       {canEdit && (
         <div className={styles.actions}>
           <label className={styles.upload}>
-            <span className={styles.visually}>{hasImage ? `Reemplazar ${label}` : `Subir ${label}`}</span>
-            <input type="file" accept={IMAGE_TYPES.join(',')} disabled={busy} onChange={upload} aria-label={hasImage ? `Reemplazar ${label}` : `Subir ${label}`} />
+            {hasImage ? (avatar ? 'Cambiar foto' : 'Reemplazar imagen') : avatar ? 'Subir foto' : 'Subir imagen'}
+            <input className={styles.file} type="file" accept={IMAGE_TYPES.join(',')} disabled={busy} onChange={upload} aria-label={hasImage ? `Reemplazar ${label}` : `Subir ${label}`} />
           </label>
-          {hasImage && <ConfirmButton label="Quitar imagen" confirmLabel="Confirmar" onConfirm={remove} />}
+          {hasImage && <ConfirmButton label={avatar ? 'Quitar foto' : 'Quitar imagen'} confirmLabel="Confirmar" onConfirm={remove} />}
         </div>
       )}
       {busy && <p role="status" className={styles.empty}>Subiendo…</p>}

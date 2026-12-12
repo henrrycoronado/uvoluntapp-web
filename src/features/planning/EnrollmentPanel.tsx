@@ -103,7 +103,7 @@ export function EnrollmentPanel({ activity, token, mine, onLogin, onChanged }: E
 
       {(needsGroup || current.length === 0) && (
         <div>
-          <Button variant="primary" disabled={busy || !canEnroll} onClick={enroll}>
+          <Button variant="primary" size="lg" className={styles.fullButton} disabled={busy || !canEnroll} onClick={enroll}>
             {busy ? 'Inscribiendo…' : 'Inscribirme'}
           </Button>
         </div>

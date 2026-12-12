@@ -13,6 +13,7 @@ import { ResetPasswordPage } from './features/auth/screens/ResetPasswordPage'
 import { ConsolePage } from './features/console/ConsolePage'
 import { HomePage } from './features/home/HomePage'
 import { LandingPage } from './features/landing/LandingPage'
+import { PublicActivitiesPage, PublicProgramsPage } from './features/landing/PublicPages'
 import { readSession } from './features/auth/session'
 import { useTheme } from './shared/theme/theme'
 
@@ -67,6 +68,10 @@ export default function App() {
       return <HomePage />
     case '/consola':
       return <ConsolePage />
+    case '/programas':
+      return <PublicProgramsPage />
+    case '/actividades':
+      return <PublicActivitiesPage />
     case '/perfil':
       return <Redirect to="/inicio?seccion=perfil" />
     default:

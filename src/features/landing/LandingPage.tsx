@@ -1,98 +1,126 @@
+import { type FormEvent, useEffect, useState } from 'react'
 import { navigate } from '../../app/navigation'
-import { CatalogActivities, CatalogPrograms } from '../planning/CatalogExplorer'
-import { pastoralIntro } from '../../shared/content/pastoral'
+import { Button } from '../../shared/ui'
+import { planningApi, type CatalogProgram, type Period } from '../planning/api'
+import { ProgramImage } from '../planning/CatalogExplorer'
+import programStyles from '../planning/programs.module.css'
+import { PublicLayout } from './PublicLayout'
 import styles from './landing.module.css'
 
-const steps = [
-  { title: 'Crea tu cuenta', text: 'Con tu correo @ucb.edu.bo se activa al instante. Con otro correo, un administrador revisa tu solicitud.' },
-  { title: 'Elige un programa', text: 'Explora los programas de la Pastoral y las actividades que tienen abiertas.' },
-  { title: 'Participa y registra', text: 'Tus inscripciones, asistencias y horas quedan guardadas en tu historial.' },
-]
+const PAGE = 3
 
-const audiences = [
-  { title: 'Estudiantes y docentes UCB', text: 'Entran con su correo institucional o con Google y empiezan de inmediato.' },
-  { title: 'Personas externas', text: 'Se suman a la Pastoral con una solicitud que revisa un administrador.' },
-  { title: 'Líderes de programa', text: 'Organizan sus programas, actividades y equipos de apoyo desde la consola.' },
-]
-
-/** Presentación pública de Uvoluntapp y la Pastoral Universitaria UCB. */
+/** Portada pública (Figma · NUEVO PÚBLICO 01): mensaje, carrusel de programas y buscador de actividades. */
 export function LandingPage() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.content}>
-        <section className={styles.hero}>
-          <img className={styles.logo} src="/brand/logo-full.svg" alt="" width={120} height={142} />
-          <p className={styles.wordmark}>
-            U-Volunt<span className={styles.accent}>App</span>
-          </p>
-          <h1 className={styles.title}>El voluntariado de la Pastoral Universitaria UCB, en un solo lugar.</h1>
-          <p className={styles.lead}>
-            Conoce los programas, súmate a sus actividades y lleva el registro de tu servicio, desde cualquier dispositivo.
-          </p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={() => navigate('/acceso')}>Empezar</button>
-            <button type="button" className={styles.secondary} onClick={() => navigate('/registro')}>Crear cuenta</button>
-          </div>
-        </section>
+  const [programs, setPrograms] = useState<CatalogProgram[] | null>(null)
+  const [periods, setPeriods] = useState<Period[]>([])
+  const [slide, setSlide] = useState(0)
+  const [date, setDate] = useState('')
+  const [periodId, setPeriodId] = useState('')
+  const [programId, setProgramId] = useState('')
 
-        <section className={styles.block} aria-labelledby="como-funciona">
-          <h2 id="como-funciona" className={styles.blockTitle}>Cómo funciona</h2>
-          <ol className={styles.steps}>
-            {steps.map((step) => (
-              <li key={step.title} className={styles.step}>
-                <h3 className={styles.cardTitle}>{step.title}</h3>
-                <p className={styles.text}>{step.text}</p>
+  useEffect(() => {
+    planningApi.catalog.programs().then((page) => setPrograms(page.items)).catch(() => setPrograms([]))
+    planningApi.periods().then(setPeriods).catch(() => setPeriods([]))
+  }, [])
+
+  const pages = programs ? Math.max(1, Math.ceil(programs.length / PAGE)) : 1
+  const visible = programs?.slice(slide * PAGE, slide * PAGE + PAGE) ?? []
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const params = new URLSearchParams()
+    if (date) params.set('desde', date)
+    if (periodId) params.set('periodo', periodId)
+    if (programId) params.set('programa', programId)
+    const query = params.toString()
+    navigate(`/actividades${query ? `?${query}` : ''}`)
+  }
+
+  return (
+    <PublicLayout>
+      <section className={styles.hero}>
+        <div className={styles.heroText}>
+          <p className={styles.eyebrow}>Pastoral Universitaria · UCB Santa Cruz</p>
+          <h1 className={styles.title}>Tu tiempo puede transformar vidas.</h1>
+          <p className={styles.lead}>Conoce programas, descubre actividades y participa en proyectos de servicio universitario.</p>
+          <Button size="lg" className={styles.heroButton} onClick={() => navigate('/actividades')}>Explorar actividades</Button>
+          <p className={styles.note}>Puedes explorar sin iniciar sesión.</p>
+        </div>
+        <img className={styles.heroImage} src="/brand/hero-voluntariado.jpg" alt="Estudiantes voluntarios de la Pastoral cargando cajas de donaciones" />
+      </section>
+
+      <section className={styles.block} aria-labelledby="programas">
+        <div className={styles.blockHead}>
+          <div>
+            <h2 id="programas" className={styles.blockTitle}>Programas</h2>
+            <p className={styles.blockText}>Explora las comunidades de servicio disponibles.</p>
+          </div>
+          <button type="button" className={styles.link} onClick={() => navigate('/programas')}>Ver todos →</button>
+        </div>
+        {programs === null && <p className={styles.blockText}>Cargando programas…</p>}
+        {programs?.length === 0 && <p className={styles.blockText}>Aún no hay programas activos.</p>}
+        {visible.length > 0 && (
+          <ul className={styles.carousel}>
+            {visible.map((p) => (
+              <li key={p.id}>
+                <button type="button" className={programStyles.card} onClick={() => navigate(`/programas?programa=${p.id}`)} aria-label={`Conocer programa ${p.name}`}>
+                  <ProgramImage program={p} />
+                  <p className={programStyles.eyebrow}>Programa de voluntariado</p>
+                  <h3 className={programStyles.cardTitle}>{p.name}</h3>
+                  {p.description && <p className={programStyles.cardText}>{p.description}</p>}
+                  <span className={programStyles.more}>Conocer programa →</span>
+                </button>
               </li>
             ))}
-          </ol>
-        </section>
-
-        <section className={styles.block} aria-labelledby="actividades">
-          <h2 id="actividades" className={styles.blockTitle}>Próximas actividades</h2>
-          <p className={styles.text}>Mira lo que viene sin iniciar sesión. Para participar, crea tu cuenta.</p>
-          <CatalogActivities onLogin={() => navigate('/acceso')} />
-        </section>
-
-        <section className={styles.block} aria-labelledby="programas">
-          <h2 id="programas" className={styles.blockTitle}>Programas</h2>
-          <CatalogPrograms />
-        </section>
-
-        <section className={styles.block} aria-labelledby="para-quien">
-          <h2 id="para-quien" className={styles.blockTitle}>Para quién es</h2>
-          <div className={styles.grid}>
-            {audiences.map((a) => (
-              <article key={a.title} className={styles.card}>
-                <h3 className={styles.cardTitle}>{a.title}</h3>
-                <p className={styles.text}>{a.text}</p>
-              </article>
-            ))}
+          </ul>
+        )}
+        {pages > 1 && (
+          <div className={styles.carouselControls}>
+            <p className={styles.note}>{slide + 1} / {pages}</p>
+            <div className={styles.headerActions}>
+              <Button variant="secondary" disabled={slide === 0} onClick={() => setSlide((s) => s - 1)}>Anterior</Button>
+              <Button variant="secondary" disabled={slide >= pages - 1} onClick={() => setSlide((s) => s + 1)}>Siguiente</Button>
+            </div>
           </div>
-        </section>
+        )}
+      </section>
 
-        <section className={styles.block} aria-labelledby="pastoral">
-          <h2 id="pastoral" className={styles.blockTitle}>La Pastoral Universitaria</h2>
-          <div className={styles.grid}>
-            {pastoralIntro.map((item) => (
-              <article key={item.title} className={styles.card}>
-                <h3 className={styles.cardTitle}>{item.title}</h3>
-                <p className={styles.text}>{item.text}</p>
-              </article>
-            ))}
+      <section className={styles.finder} aria-labelledby="buscador">
+        <div className={styles.blockHead}>
+          <div>
+            <h2 id="buscador" className={styles.finderTitle}>Encuentra tu próxima actividad</h2>
+            <p className={styles.blockText}>Filtra por fecha, periodo académico y programa.</p>
           </div>
-        </section>
+          <span className={styles.publicTag}>Consulta pública</span>
+        </div>
+        <form className={styles.filters} onSubmit={search}>
+          <label className={styles.field}>
+            <span>Desde el día</span>
+            <input type="date" className={styles.control} value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span>Periodo académico</span>
+            <select className={styles.control} value={periodId} onChange={(e) => setPeriodId(e.target.value)}>
+              <option value="">Todos los periodos</option>
+              {periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </label>
+          <label className={styles.field}>
+            <span>Programa</span>
+            <select className={styles.control} value={programId} onChange={(e) => setProgramId(e.target.value)}>
+              <option value="">Todos los programas</option>
+              {programs?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <Button type="submit" size="lg" className={styles.finderButton}>Buscar actividades</Button>
+        </form>
+        <p className={styles.note}>La búsqueda muestra únicamente actividades públicas. Los filtros se aplican conjuntamente.</p>
+      </section>
 
-        <section className={styles.cta}>
-          <h2 className={styles.blockTitle}>¿Listo para sumarte?</h2>
-          <button type="button" className={styles.primary} onClick={() => navigate('/registro')}>Crear mi cuenta</button>
-        </section>
-      </main>
-      <footer className={styles.footer}>
-        <span>Pastoral Universitaria · Universidad Católica Boliviana, Santa Cruz</span>
-        <span>
-          <button type="button" className={styles.footerLink} onClick={() => navigate('/acceso')}>Iniciar sesión</button>
-        </span>
-      </footer>
-    </div>
+      <section className={styles.closing}>
+        <h2 className={styles.closingTitle}>Consulta oportunidades publicadas</h2>
+        <button type="button" className={styles.link} onClick={() => navigate('/actividades')}>Explorar actividades →</button>
+      </section>
+    </PublicLayout>
   )
 }

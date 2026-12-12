@@ -1,7 +1,53 @@
-.field { display: flex; flex-direction: column; gap: var(--space-2, 0.5rem); }
-.preview { max-width: 100%; max-height: 14rem; object-fit: cover; border-radius: var(--radius-md, 0.5rem); }
-.empty { margin: 0; color: var(--color-text-muted, #5f6b7a); font-size: 0.875rem; }
-.error { margin: 0; color: var(--color-danger, #b3261e); font-size: 0.875rem; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); align-items: center; }
-.upload { cursor: pointer; }
-.visually { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; }
+.field { display: flex; flex-direction: column; gap: var(--space-3); }
+.preview { max-width: 100%; max-height: 14rem; object-fit: cover; border-radius: 12px; }
+.empty { margin: 0; color: var(--color-text-muted); font-size: 11px; }
+.error { margin: 0; color: var(--color-error); font-size: 0.875rem; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-3); align-items: center; }
+
+/* Botón de carga con el estilo UVA / Button · Outline; el input de archivo queda oculto pero accesible. */
+.upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: var(--font-medium);
+  cursor: pointer;
+}
+
+.upload:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.avatar,
+.avatarEmpty {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatarEmpty {
+  display: grid;
+  place-items: center;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: var(--font-bold);
+}
