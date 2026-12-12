@@ -25,12 +25,21 @@ npm run gen:api:check   # regenera desde el contrato registrado y falla si hay d
 
 ## Pruebas
 
-Pruebas de componentes con Vitest y Testing Library, agrupadas por módulo del producto:
+Pruebas de componentes con Vitest y Testing Library, agrupadas por módulo del producto. Corren con la hora de Bolivia (`America/La_Paz`), fijada en `vitest.config.ts`, para que el resultado no dependa de la zona del equipo.
 
 ```bash
 npm test                    # todas
-npm run test:module -- M1   # también M2, M4 y Core
+npm run test:module -- M1   # solo un módulo: M1, M2, M4, Core o SinModulo
+npm run test:coverage       # todas, con resumen de cobertura en consola e informe HTML en coverage/index.html
+npm run test:watch          # modo observación mientras desarrollas
 ```
+
+### Cómo agregar una prueba
+
+1. Crea el archivo junto al componente, con el sufijo `.test.tsx` (o `.test.ts`).
+2. Asígnalo a su módulo en `vitest.config.ts` (objeto `modules`): M1 usuarios y roles, M2 programas, actividades y periodos, M4 inscripción previa, Core cliente HTTP y componentes compartidos. Mientras no lo asignes, se ejecuta igual dentro de `SinModulo`.
+3. Pon la historia de usuario en el `describe` (por ejemplo `describe('ApprovalsSection (HU-M1-12)', …)`) para rastrear cada criterio de aceptación hasta su prueba.
+4. La configuración común está en `src/test/setup.ts`; simula la API, las pruebas no llaman a un servidor real.
 
 ## Hooks y pipelines
 
