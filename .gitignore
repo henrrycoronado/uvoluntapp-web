@@ -1,3 +1,30 @@
-.env
+# dependencies
 node_modules
+
+# build
 dist
+
+# env
+.env
+.env.local
+.env.*.local
+
+# editor
+*.swp
+*.swo
+*~
+.idea
+.vscode
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+# Archivos locales de agentes y scripts e2e: no se versionan (gen-api sí, lo usa npm run gen:api)
+CLAUDE.md
+AGENTS.md
+scripts/e2e/
+
+# Informe de cobertura de Vitest
+coverage/

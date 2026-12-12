@@ -1,0 +1,194 @@
+/* Programas del catálogo (Figma · 02 Programas y 03 Detalle de programa). Solo tokens del sistema de diseño. */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-5);
+  border-radius: 16px;
+  background: var(--color-bg-raised);
+  border: 1px solid transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.card:hover {
+  border-color: var(--color-border);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.thumb {
+  width: 100%;
+  aspect-ratio: 340 / 155;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-eyebrow);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: var(--font-bold);
+  line-height: 1.35;
+}
+
+.cardText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.more {
+  margin-top: auto;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-success-text);
+}
+
+.count {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Ficha del programa */
+.detail {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.back {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--font-semibold);
+  color: var(--color-success-text);
+  cursor: pointer;
+}
+
+.title {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.35;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.banner {
+  width: 100%;
+  max-height: 18rem;
+  aspect-ratio: 1180 / 252;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: 16px;
+  background: var(--color-bg-raised);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  font-size: 13px;
+}
+
+.facts dt {
+  font-weight: var(--font-semibold);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.related {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.relatedItem {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: 12px;
+  background: var(--color-bg);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.relatedItem:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.relatedTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-bold);
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

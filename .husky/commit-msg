@@ -1,0 +1,11 @@
+# Convención del plan (informe 3.3.3): tipo(PUCB-n): descripción
+header=$(head -n1 "$1")
+case "$header" in
+  Merge\ *|Revert\ *) exit 0 ;;
+esac
+if ! printf '%s\n' "$header" | grep -qE '^(feat|fix|docs|test|refactor|chore)\(PUCB-[0-9]+\): .{1,80}$'; then
+  echo "❌ Encabezado inválido: '$header'"
+  echo "   Formato: tipo(PUCB-n): descripción (máx. 80 caracteres)"
+  echo "   Tipos:   feat | fix | docs | test | refactor | chore"
+  exit 1
+fi
